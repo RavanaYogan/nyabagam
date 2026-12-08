@@ -1,0 +1,109 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+.card p { margin: 0; }
+
+/*
+ * The whole card is the link. An overlay rather than a wrapper: the grid
+ * inside already has a link per written day, and anchors do not nest.
+ */
+.cardLink { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.card:has(.cardLink:hover), .card:has(.cardLink:focus-visible) {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--flame-to) 20%, transparent);
+}
+.cardLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.heading { margin: 0; font-size: 16px; line-height: 21px; font-weight: 800; letter-spacing: -0.02em; }
+
+.sub { margin: 0 0 var(--space-1); }
+
+/* Above the overlay, so a day still opens that day and the arrows still page
+   the month. */
+.monthRow, .days { position: relative; z-index: 2; }
+
+.monthRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.monthName { font-size: 14px; font-weight: 700; }
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  transition: background 140ms ease;
+}
+.step:hover { background: var(--background-element); color: var(--text); }
+
+
+/* ---- the heatmap ------------------------------------------------------- */
+
+.days { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.weekdays { text-align: center; padding-bottom: 2px; }
+
+/*
+ * A square per day. Rounded, not circular: a circle at this size reads as a
+ * button you failed to press, and this is a quantity.
+ */
+.cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--background-element);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: transform 120ms ease;
+}
+a.cell:hover { transform: scale(1.12); }
+
+/*
+ * Four steps of the accent, each a real jump from the last.
+ *
+ * Mixed against the card rather than given as flat hex, so the ramp follows
+ * the accent if it ever moves - the point of the scale is that it is one
+ * colour getting stronger, and two hand-picked hues would drift apart.
+ */
+.level0 { background: var(--background-element); }
+.level1 { background: color-mix(in srgb, var(--accent) 22%, var(--card)); box-shadow: none; }
+.level2 { background: color-mix(in srgb, var(--accent) 45%, var(--card)); box-shadow: none; }
+.level3 { background: color-mix(in srgb, var(--accent) 72%, var(--card)); box-shadow: none; }
+.level4 { background: var(--accent-strong); box-shadow: none; }
+
+/* Today is ringed whatever its heat, so "which day is it" is answered on an
+   empty day too. The ring is outside the square, so it does not eat the
+   colour it is marking. */
+.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--text); }
+
+.outside { opacity: 0.4; }
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: var(--space-1);
+}
+.key { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+.key.level0 { box-shadow: inset 0 0 0 1px var(--border); }
+.busiest { margin-left: auto; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell { transition: none; }
+  a.cell:hover { transform: none; }
+}

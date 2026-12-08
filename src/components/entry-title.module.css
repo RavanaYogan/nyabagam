@@ -1,0 +1,84 @@
+.row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+
+.title { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+/* No title is a real state, not a name. It is drawn as the absence it is. */
+.untitled { color: var(--text-muted); font-style: italic; }
+
+/*
+ * Quiet until wanted. A rename button as loud as the title would suggest the
+ * heading is a form field, which it is not until you say so.
+ */
+.edit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 6px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+.edit:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+.editor { display: flex; flex-direction: column; gap: var(--space-2); }
+.editor p { margin: 0; }
+
+.field { display: flex; align-items: center; gap: var(--space-2); }
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  /* The same size it is when it is a heading, so renaming does not feel like
+     editing a different thing from the one you clicked. */
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  outline: none;
+}
+.input::placeholder { color: var(--text-muted); font-style: italic; font-weight: 600; }
+
+.save, .cancel {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+}
+.save { background: linear-gradient(140deg, var(--flame-from), var(--flame-to)); color: var(--accent-text); }
+.cancel { background: var(--background-element); color: var(--text-secondary); }
+.cancel:hover { color: var(--text); }
+
+.suggestions { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+
+.chip {
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.chip:hover { color: var(--accent-strong); }
+
+@media (max-width: 620px) {
+  .input { font-size: 22px; line-height: 30px; }
+  .editText { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edit { transition: none; }
+}

@@ -1,0 +1,82 @@
+.page { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-4); }
+.page h1 { margin: 0; }
+.page p { margin: 0; }
+
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.back { color: var(--accent-strong); }
+.back:hover { text-decoration: underline; }
+
+.bad { color: var(--danger); }
+
+/*
+ * The same phonebook the card draws, at the same size.
+ *
+ * Deliberately not bigger here: the card is a window onto this page, and a
+ * tile that changes size between the two makes them look like two different
+ * things rather than one list seen twice.
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: var(--space-1);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* The initial rides on the shoulder of the figure. Every person gets the same
+   drawn face, so this is what tells two of them apart at a glance. */
+.initial {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 2px solid var(--card);
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.name {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 700;
+  /* A long name shortens rather than widening its column. */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A chosen picture fills the badge; the drawn figure shows when there is
+   none. Same circle either way, so the grid does not change shape. */
+.face { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }

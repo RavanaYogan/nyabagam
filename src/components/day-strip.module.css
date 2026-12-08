@@ -1,0 +1,30 @@
+/*
+ * The scroller.
+ *
+ * `min-width: 0` matters more than it looks: a flex or grid item defaults to
+ * `min-width: auto`, which means "never shrink below your contents". With
+ * that, a strip of thirty days does not scroll - it pushes the card wider and
+ * the whole page scrolls instead, which is the bug this replaced.
+ */
+.strip {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.strip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-small); }
+
+/* Thin and quiet. A scrollbar the browser draws at full weight inside a card
+   reads as a second border. */
+.strip::-webkit-scrollbar { height: 6px; }
+.strip::-webkit-scrollbar-track { background: transparent; }
+.strip::-webkit-scrollbar-thumb {
+  background: var(--background-selected);
+  border-radius: 999px;
+}
+.strip:hover::-webkit-scrollbar-thumb { background: var(--border-strong); }

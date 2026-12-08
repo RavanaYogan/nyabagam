@@ -1,0 +1,310 @@
+/*
+ * The design system is these tokens.
+ *
+ * Light only, by decision. A second palette is not free - every surface,
+ * shadow and chart colour has to be chosen and validated again against a dark
+ * ground, and a half-tuned dark mode looks worse than none. `color-scheme` is
+ * pinned so the browser paints its own controls to match rather than following
+ * the system and handing back dark form fields on a white page.
+ *
+ * Category colours are deliberately NOT here: they live in
+ * src/constants/categories.ts beside the labels and icons that must accompany
+ * them, because colour never carries meaning alone.
+ */
+
+:root {
+  --text: #0d0f13;
+  --text-secondary: #464c55;
+  --text-muted: #6b727c;
+  /* A warm ground, deliberately a step down from white. The page used to be
+     near-white, which put white cards on a white field and left the text
+     competing with the brightness behind it. Dimming the ground is what makes
+     a card read as an object and ink read as ink. */
+  --background: #f0eee9;
+  --background-element: #eceef2;
+  --background-selected: #dfe2e8;
+  --card: #ffffff;
+  --border: #dcdfe5;
+  --border-strong: #c7cbd3;
+  --accent: #f97316;
+  --accent-strong: #ea580c;
+  --accent-soft: #fff4ec;
+  --accent-text: #ffffff;
+  --danger: #dc2626;
+  --rise: #16a34a;
+
+  /* The flame, the day checks and the chart line all read from this one pair,
+     so moving the accent moves every warm surface at once. */
+  --flame-from: #fdba74;
+  --flame-to: #ef5f24;
+
+  /* Chart series. Validated with the dataviz palette checker against the card
+     surface: CVD separation 13.7 (protan), normal-vision 23.2, both above 3:1
+     contrast. The previous week is a neutral reference line on purpose and is
+     drawn DASHED, so which line is which never rests on colour. */
+  --series-now: #ea580c;
+  --series-prev: #6b7280;
+
+  /* The ground dots are accent-coloured and tiny - close enough together to
+     read as texture rather than as a pattern competing with the cards. */
+  --dot: rgba(249, 115, 22, 0.3);
+  --dot-size: 14px;
+  --shadow-card: 0 1px 2px rgba(16, 18, 22, 0.06), 0 12px 30px rgba(16, 18, 22, 0.09);
+
+  /*
+   * The sticky note on the writing screen, and the highlighter on it.
+   *
+   * Tokens rather than the hex codes they used to be, because a note painted
+   * bright yellow is a hole burnt in a dark page - the one surface in the app
+   * that cannot simply follow the card colour has to be stated twice.
+   */
+  --paper-from: #fff9df;
+  --paper-mid: #fff4c9;
+  --paper-to: #ffeeb4;
+  --paper-edge: #f0dfa0;
+  /* Ink, not body text: the blue-black a pen actually leaves. */
+  --paper-ink: #23324d;
+  --paper-ink-soft: rgba(35, 50, 77, 0.38);
+  --paper-muted: #8a7434;
+  --paper-rule: rgba(140, 115, 40, 0.35);
+  --paper-shadow-near: rgba(90, 70, 10, 0.12);
+  --paper-shadow-far: rgba(90, 70, 10, 0.16);
+  --paper-tape: rgba(255, 255, 255, 0.55);
+  --paper-tape-fade: rgba(255, 255, 255, 0.22);
+  --paper-tape-edge: rgba(255, 255, 255, 0.5);
+  --paper-inset: rgba(255, 255, 255, 0.6);
+  /* The colour a real highlighter is. */
+  --highlight: #ffe86b;
+
+  /*
+   * The one button that lives on the note.
+   *
+   * Ink blue, not the app's orange. Orange on yellow paper is two warm
+   * colours a shade apart, which reads as a smudge rather than a button - and
+   * the accent means "this app" everywhere else, while this button means
+   * "this note is finished". Blue is what the pen would be.
+   */
+  --note-action-from: #2b4a7d;
+  --note-action-to: #22375a;
+  --note-action-text: #ffffff;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 64px;
+
+  --radius-small: 8px;
+  --radius-medium: 12px;
+  --radius-large: 20px;
+
+  /* Three cards sit side by side above this width, so the shell is wider than
+     a reading column would be. */
+  --max-content: 1180px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", monospace;
+  /*
+   * The writing hand, for the entry itself and nothing else.
+   *
+   * Fonts already on the machine, in order of how much they look like a pen:
+   * Segoe Script and Segoe Print ship with Windows, Bradley Hand and Snell
+   * Roundhand with macOS, and `cursive` catches whatever is left. Nothing is
+   * fetched - a diary that phones a font CDN on every page load is a diary
+   * that tells someone else when you are writing in it.
+   */
+  --font-hand: "Segoe Script", "Bradley Hand", "Segoe Print", "Snell Roundhand",
+    "Comic Sans MS", cursive;
+
+  color-scheme: light;
+}
+
+/*
+ * The same app after dark.
+ *
+ * Every token is restated rather than filtered. A page inverted wholesale gets
+ * a muddy orange and shadows that glow, and the two surfaces that carry
+ * meaning here - the accent and the sticky note - are exactly the ones an
+ * automatic inversion ruins.
+ *
+ * Applied by an attribute, not by `prefers-color-scheme` alone: the choice is
+ * yours and is remembered, and "follow the system" is one of the three things
+ * you can choose rather than the only behaviour on offer. The attribute is set
+ * before the first paint (see the script in layout.tsx), so a page never
+ * flashes white on its way to being dark.
+ */
+:root[data-theme='dark'] {
+  --text: #f1efec;
+  --text-secondary: #b7b3ac;
+  --text-muted: #8b877f;
+
+  /* Warm charcoal, not neutral grey: the light theme's ground is warm, and a
+     cold dark makes the same orange look like a different colour. */
+  --background: #141317;
+  --background-element: #26252c;
+  --background-selected: #333139;
+  --card: #1d1c22;
+  --border: #302e37;
+  --border-strong: #423f4a;
+
+  /* The accent itself does not move. What moves is the ink that sits on dark
+     ground beside it, which has to be lighter to stay legible. */
+  --accent: #f97316;
+  --accent-strong: #fb923c;
+  --accent-soft: #2b1d13;
+  --accent-text: #ffffff;
+
+  --danger: #f87171;
+  --rise: #4ade80;
+
+  --series-now: #fb923c;
+  --series-prev: #9ca3af;
+
+  /* Dimmer: at full strength the dots read as noise on a dark ground. */
+  --dot: rgba(249, 115, 22, 0.22);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 30px rgba(0, 0, 0, 0.5);
+
+  /*
+   * The note, turned down rather than turned off.
+   *
+   * Two wrong answers came first. Dimming it to a dark amber made it another
+   * shade of interface and the writing screen stopped feeling like paper.
+   * Leaving it at full daylight yellow put a lamp in your face on a dark page.
+   *
+   * This is the same note under a dim room light: unmistakably a yellow sticky
+   * note, at about two thirds the brightness, with pen-dark ink on it. The hue
+   * does not move, only the light falling on it.
+   */
+  --paper-from: #d4bf78;
+  --paper-mid: #c9b36b;
+  --paper-to: #bda75e;
+  --paper-edge: #a79049;
+  --paper-ink: #2b2415;
+  --paper-ink-soft: rgba(43, 36, 21, 0.45);
+  --paper-muted: #6a5a2d;
+  --paper-rule: rgba(80, 62, 18, 0.4);
+  --paper-tape: rgba(255, 255, 255, 0.34);
+  --paper-tape-fade: rgba(255, 255, 255, 0.14);
+  --paper-tape-edge: rgba(255, 255, 255, 0.3);
+  --paper-inset: rgba(255, 255, 255, 0.32);
+  /* Still the brighter mark on the paper, or a highlight stops highlighting. */
+  --highlight: #f0cf4a;
+
+  /* A shade deeper, because the paper it sits on is darker here: the button
+     has to stay the darkest thing on the note, or it stops being the thing
+     the eye lands on. */
+  --note-action-from: #24406e;
+  --note-action-to: #1b2e4d;
+
+  /* A warm brown shadow is invisible on a dark ground, and without one the
+     note stops sitting above the page and starts being a hole cut in it. */
+  --paper-shadow-near: rgba(0, 0, 0, 0.5);
+  --paper-shadow-far: rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+/*
+ * A step down from the browser's default.
+ *
+ * The type scale below is sized against this, so dropping the root is what
+ * makes the whole app read the way it did at 80% zoom - one change rather than
+ * forty, and the proportions between the parts are untouched. 15px, not 14:
+ * below that the writing itself starts to look like a form field.
+ */
+body {
+  /*
+   * The dotted ground from the reference. Painted with a gradient rather than
+   * an image so it costs no request, scales at any density, and follows the
+   * theme - the dots are a token, not a picture of dots.
+   */
+  background-color: var(--background);
+  background-image: radial-gradient(var(--dot) 0.9px, transparent 0.9px);
+  background-size: var(--dot-size) var(--dot-size);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 23px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.display { font-size: 28px; line-height: 35px; font-weight: 700; letter-spacing: -0.02em; }
+.title   { font-size: 19px; line-height: 26px; font-weight: 700; }
+.label   { font-size: 13px; line-height: 19px; font-weight: 600; }
+.caption { font-size: 12px; line-height: 17px; font-weight: 500; }
+.muted     { color: var(--text-muted); }
+.secondary { color: var(--text-secondary); }
+
+/* A keyboard is the primary input here; an invisible focus ring makes every
+   page unusable without a mouse. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
+
+.shell {
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: 0 var(--space-3) var(--space-6);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  z-index: 20;
+  padding: var(--space-2) var(--space-3);
+  background: var(--accent);
+  color: var(--accent-text);
+  border-radius: var(--radius-small);
+}
+.skip:focus { left: var(--space-3); top: var(--space-3); }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--background-element);
+}
+
+/*
+ * The card surface, shared. Every panel on Home is one of these, so they sit
+ * at the same elevation instead of each inventing its own.
+ */
+.card {
+  background: var(--card);
+  /* A real outline, not a hairline that vanishes against the ground. The
+     shadow gives depth; the border is what makes the card an object. */
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+}
+
+/*
+ * A box inside a box.
+ *
+ * Panels used to be drawn as grey fills, which on a white card read as holes
+ * punched in it rather than as things sitting on it. White with a real border
+ * is the same object at a smaller size, and it keeps the ink on the same
+ * ground everywhere - the reason the text was fighting the page.
+ */
+.box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+  box-shadow: 0 1px 2px rgba(16, 18, 22, 0.04);
+}
+/* Hover has to move somewhere, and white cannot go whiter. It goes to the
+   border and the lift instead. */
+a.box:hover, button.box:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--flame-to) 16%, transparent);
+}

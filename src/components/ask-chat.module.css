@@ -1,0 +1,298 @@
+/*
+ * A chat, so the composer is pinned and the thread scrolls above it. The
+ * height is the viewport minus the tab bar, so the box never drifts off the
+ * bottom of a long conversation.
+ */
+.chat {
+  display: flex;
+  flex-direction: column;
+  /* The bar, this page's own top padding, and the shell's bottom padding,
+     so the composer sits on the fold rather than under it. */
+  height: calc(100dvh - 148px);
+  padding-top: var(--space-3);
+}
+
+.thread {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+/* The question, aligned right the way a sent message is. */
+.question {
+  align-self: flex-end;
+  max-width: 85%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-large) var(--radius-large) var(--space-1) var(--radius-large);
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+  font-weight: 600;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--flame-to) 24%, transparent);
+}
+
+/* The diary's side: a mark, then the message. Left-aligned and squared off
+   at the top-left corner, the mirror of the question above it. */
+.answerRow, .thinkingRow {
+  align-self: flex-start;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 88%;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--space-1) var(--radius-large) var(--radius-large) var(--radius-large);
+}
+
+.text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chip {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+.tier {
+  margin: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.choice {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--background-element);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.choice:hover {
+  background: var(--background-selected);
+}
+
+.empty {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--space-1);
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--flame-to) 28%, transparent);
+}
+
+.emptyTitle { margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.03em; }
+
+.empty h1,
+.empty p {
+  margin: 0;
+}
+
+.starters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.starter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-3);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* The arrow only arrives on hover - four of them sitting there at rest would
+   read as four things already happening. */
+.starterGo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.starter:hover .starterGo { opacity: 1; }
+
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--space-1) var(--radius-large) var(--radius-large) var(--radius-large);
+}
+
+.thinking span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: blink 1.2s infinite ease-in-out both;
+}
+
+.thinking span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.thinking span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* Pinned, white, and bordered - the one thing on this screen you type into,
+   so it is the one thing drawn as a surface you can reach. */
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-large);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.composer:focus-within { border-color: var(--accent); }
+
+.input {
+  flex: 1;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  padding: var(--space-2);
+  max-height: 160px;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.send:disabled {
+  background: var(--background-selected);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking span {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* A chip is a day, named. The date is the label and the title is what it was
+   about - a row of bare dates made you open three entries to find one. */
+.chip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: var(--space-1) var(--space-3);
+  max-width: 220px;
+}
+.chipDate { font-size: 11px; font-weight: 700; color: var(--accent-strong); text-transform: uppercase; letter-spacing: 0.04em; }
+.chipTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * In the floating panel the height comes from the panel, not the viewport -
+ * a page-height chat inside a 560px box would have put the composer off the
+ * bottom of it.
+ */
+.compact { height: 100%; width: 100%; padding-top: var(--space-2); }
+.compact .emptyTitle { font-size: 20px; line-height: 26px; }
+.compact .mark { width: 40px; height: 40px; }
+.compact .starter { padding: var(--space-2); font-size: 13px; }

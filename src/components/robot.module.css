@@ -1,0 +1,44 @@
+/*
+ * The robot is still by default.
+ *
+ * Everything here waits for `.wave` to be put on an ancestor - the button adds
+ * it on hover and on focus. A figure that waves at an empty room is the kind
+ * of motion that makes an interface tiring to sit in front of.
+ */
+.robot { display: block; overflow: visible; }
+
+.hand { transform-origin: 38px 34px; }
+.aerial { transform-origin: 24px 9px; }
+
+/* :global, because the class that triggers this lives on the button in another
+   module, and a scoped name would never match it. */
+:global(.wave) .hand { animation: wave 900ms ease-in-out infinite; }
+:global(.wave) .aerial { animation: bob 1.8s ease-in-out infinite; }
+:global(.wave) .eyes { animation: blink 2.4s step-end infinite; }
+
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-22deg); }
+  60% { transform: rotate(16deg); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-1.5px) rotate(6deg); }
+}
+
+/* Scaled to nothing rather than hidden, so the lids appear to come down. */
+@keyframes blink {
+  0%, 92% { transform: scaleY(1); }
+  94%, 97% { transform: scaleY(0.1); }
+  100% { transform: scaleY(1); }
+}
+.eyes { transform-origin: 24px 21px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.wave) .hand,
+  :global(.wave) .aerial,
+  :global(.wave) .eyes {
+    animation: none;
+  }
+}

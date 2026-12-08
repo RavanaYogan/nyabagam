@@ -1,0 +1,48 @@
+# Nyabagam.
+#
+#   docker compose up -d --build     start it (build first time and after edits)
+#   docker compose down              stop it
+#
+# The three volumes below are your diary. They are bind mounts to folders in
+# this directory, not Docker-managed volumes, on purpose: you can open
+# `diary/` in a text editor, back it up by copying the folder, and read every
+# entry without Docker installed. That is the whole premise of the app, and it
+# would be lost the moment the writing went into a volume only Docker can see.
+
+services:
+  nyabagam:
+    build: .
+    image: nyabagam:local
+    container_name: nyabagam
+    # Back up after a reboot or a crash, but not after you stopped it on
+    # purpose - `docker compose down` stays down.
+    restart: unless-stopped
+
+    ports:
+      # Host port first. It is a variable because `next dev` may already be on
+      # 3000: run `NYABAGAM_PORT=3100 docker compose up -d` to move it.
+      - '${NYABAGAM_PORT:-3000}:3000'
+
+    volumes:
+      # Your writing. The source of truth, and the only irreplaceable one.
+      - ./diary:/app/diary
+      # Your picture, the people's pictures, the to-do list, the wake-up log
+      # and the token counter - everything you told the app rather than wrote.
+      - ./profile:/app/profile
+      # The index. Derived from `diary/` and safe to delete: mounted so it
+      # survives a restart, because rebuilding it costs a few seconds.
+      - ./.data:/app/.data
+
+    environment:
+      # A diary is dated in local time; a container defaults to UTC. Without
+      # this, anything written after 5:30pm here is filed on tomorrow.
+      TZ: ${TZ:-Asia/Kolkata}
+      NODE_ENV: production
+
+    # The model key, read from the same file `next dev` uses. Summarising is
+    # the only thing that leaves the machine, and without a key the app runs
+    # fine and simply will not summarise - so a missing file is not a reason
+    # to refuse to start.
+    env_file:
+      - path: .env.local
+        required: false

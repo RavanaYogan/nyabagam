@@ -1,0 +1,129 @@
+.card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); }
+
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.heading { margin: 0; font-size: 16px; line-height: 21px; font-weight: 800; letter-spacing: -0.02em; }
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  transition: border-color 140ms ease;
+}
+.composer:focus-within { border-color: var(--accent); }
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  padding: var(--space-1) var(--space-2);
+}
+.input::placeholder { color: var(--text-muted); }
+
+.add {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+}
+.add:disabled { background: var(--background-element); color: var(--text-muted); cursor: default; }
+
+.empty { margin: var(--space-2) 0; }
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  /* The card sits beside two others of a fixed height; a long list scrolls
+     inside it rather than stretching the row it is in. */
+  max-height: 176px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+}
+
+.text { font-size: 14px; line-height: 20px; min-width: 0; overflow-wrap: anywhere; }
+
+/* Done is struck through and faded, and the tick stays filled. Three signals,
+   so it does not rest on the grey alone. */
+.itemDone { border-color: var(--background-selected); }
+.itemDone .text { color: var(--text-muted); text-decoration: line-through; }
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--accent-text);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.check:hover { border-color: var(--accent); }
+.checked { background: linear-gradient(140deg, var(--flame-from), var(--flame-to)); border-color: transparent; }
+
+/* Quiet until the row is under the pointer - a row of crosses reads as a list
+   of things about to be deleted. */
+.remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+.item:hover .remove, .remove:focus-visible { opacity: 1; }
+.remove:hover { color: var(--danger); }
+
+.clear {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.clear:hover { color: var(--danger); text-decoration: underline; }
+.clear:disabled { cursor: default; text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .check, .remove, .composer { transition: none; }
+  /* Never hidden behind a hover that may never arrive on a touch screen. */
+  .remove { opacity: 1; }
+}

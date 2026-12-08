@@ -1,0 +1,53 @@
+.page { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-4); }
+.page p { margin: 0; }
+
+.header { display: flex; align-items: center; gap: var(--space-3); }
+
+.profile {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.who { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+
+.name {
+  margin: 0;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.ask {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  padding: 8px var(--space-3);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ask:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+.heading { margin: 0 0 var(--space-2); }
+
+.list { display: flex; flex-direction: column; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+
+.row { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); }
+.rowHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.rowTitle { font-size: 14px; font-weight: 600; }
+
+.rowSummary {
+  /* Two lines, then stop. This is a way into the day, not the day. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

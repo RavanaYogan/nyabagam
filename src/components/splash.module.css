@@ -1,0 +1,91 @@
+/*
+ * The exit is owned by CSS, not by JavaScript.
+ *
+ * It used to be three timers and a state machine, and a Strict Mode double
+ * effect cleared the timers between the two passes: the overlay stayed up and
+ * the entire diary sat behind it. An opening animation is not worth one way of
+ * covering the app forever.
+ *
+ * So the animation ends hidden and `forwards` holds it there. Once this
+ * element is on the page it is going away, whatever happens to the script that
+ * mounted it. The component unmounts afterwards purely as tidying.
+ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  animation: splash-out 1400ms ease forwards;
+}
+
+@keyframes splash-out {
+  0%,
+  55% {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  99% {
+    opacity: 0;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    /* Both, so it can neither be seen nor swallow a click on what is beneath. */
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  animation: rise 600ms ease both;
+}
+
+.letter {
+  font-size: 46px;
+  line-height: 50px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.word {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Reduced motion shortens the animation rather than removing it. `animation:
+ * none` would strand the overlay on its first keyframe - fully opaque, over
+ * everything - which is the exact bug this file was rewritten to make
+ * impossible.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    animation-duration: 1ms;
+  }
+
+  .mark {
+    animation: none;
+  }
+}

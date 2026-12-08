@@ -1,0 +1,41 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+/* The whole card opens the list. An overlay rather than a wrapper: the grid
+   inside already has a link per person, and anchors do not nest. */
+.cardLink { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.card:has(.cardLink:hover), .card:has(.cardLink:focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--flame-to) 20%, transparent);
+}
+.cardLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Above the overlay, so a face still opens that person's question. */
+.grid { position: relative; z-index: 2; }
+.card p { margin: 0; }
+
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.heading { margin: 0; font-size: 16px; line-height: 21px; font-weight: 800; letter-spacing: -0.02em; }
+
+.sub { margin: 0 0 var(--space-1); }
+.empty { margin: var(--space-2) 0; }
+
+/*
+ * A phonebook, not a list: a figure, a name under it, wrapping into rows. It
+ * is read by scanning for a face rather than down a column of text, which is
+ * how you look for a person.
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

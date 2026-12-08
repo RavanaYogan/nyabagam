@@ -1,0 +1,31 @@
+{
+  "name": "nyabagam",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check:ai": "vitest run src/server/ai/live.test.ts src/server/processing/live.test.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^2.23.0",
+    "@mdi/js": "^7.4.47",
+    "date-fns": "^4.4.0",
+    "next": "16.3.5",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "server-only": "^0.0.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5",
+    "vitest": "^5.0.1"
+  }
+}

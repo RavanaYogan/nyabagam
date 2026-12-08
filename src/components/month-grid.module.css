@@ -1,0 +1,65 @@
+.wrap { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.weekdays { text-align: center; padding-bottom: var(--space-1); }
+
+/*
+ * A cell is a number with a dot under it.
+ *
+ * It used to be a disc the full width of the column, which on the calendar
+ * page meant a month of circles the size of coins - the grid read as the
+ * subject of the screen rather than as a way into a day. Fixed height, dot
+ * for the mark, so a month stays a month at any width.
+ */
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 36px;
+  border-radius: var(--radius-small);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: background 140ms ease, transform 120ms ease;
+}
+
+.figure { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; line-height: 1; }
+
+/* The mark. Small on purpose - it says "something is here", and the colour
+   says what kind; the title on the cell says both in words. */
+.dot { width: 5px; height: 5px; border-radius: 50%; }
+.dotEmpty { background: transparent; }
+
+/* Only the days that go somewhere react to a pointer. */
+a.day:hover { background: var(--background-element); transform: scale(1.06); }
+span.day { cursor: default; }
+
+.written { color: var(--text); font-weight: 700; }
+
+/*
+ * Today is ringed whether or not anything is written on it, so "which day is
+ * it" is answered on an empty day too.
+ */
+.today .figure { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-strong); font-weight: 800; }
+
+.outside { color: var(--text-muted); opacity: 0.5; }
+/* A day still ahead, not a day you missed. */
+.future { color: var(--text-muted); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.legendItem { display: flex; align-items: center; gap: var(--space-1); }
+.swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .day { transition: none; }
+  a.day:hover { transform: none; }
+}

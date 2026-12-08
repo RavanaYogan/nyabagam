@@ -1,0 +1,257 @@
+/*
+ * Writing is the one screen where the app should get out of the way, which is
+ * not the same as the app being absent. The entry is written on a note taped
+ * to the page, in a hand rather than in the interface font; everything on it
+ * is either the writing or the two facts a writer wants - which day this is,
+ * and whether it is saved.
+ */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* The bar, this page's own top padding, and the shell's bottom padding.
+     Anything less and the button sits below the fold on a short window. */
+  height: calc(100dvh - 148px);
+  padding-top: var(--space-4);
+}
+
+.intro { display: flex; align-items: center; gap: var(--space-3); }
+.intro p { margin: 2px 0 0; }
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* The pen, in the accent, at the size of a nib. */
+.mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--flame-to) 28%, transparent);
+}
+
+/*
+ * The sheet, as a note pinned to the page rather than a field on a form.
+ *
+ * Warm paper, a torn-looking top edge under the tape, and a degree of tilt -
+ * enough that it reads as an object that was put down, not enough to make a
+ * line of text feel crooked while you write it.
+ */
+.paper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-2) var(--space-1) 0;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  background: linear-gradient(170deg, var(--paper-from) 0%, var(--paper-mid) 55%, var(--paper-to) 100%);
+  border: 1px solid var(--paper-edge);
+  border-radius: 4px 4px 10px 10px;
+  /* Lifted at one corner: a close shadow under the note and a longer, softer
+     one away from it, which is what makes a flat rectangle look raised. */
+  box-shadow:
+    0 2px 4px var(--paper-shadow-near),
+    0 16px 34px var(--paper-shadow-far);
+  transform: rotate(-0.7deg);
+  /* Visible, not hidden: the tape sits above the top edge, which is what
+     makes it look stuck on rather than printed. The textarea scrolls itself. */
+  overflow: visible;
+}
+
+/* A strip of tape across the top edge. Semi-transparent, slightly crooked the
+   other way, so the two angles hold each other up. */
+.tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 124px;
+  height: 26px;
+  margin-left: -62px;
+  transform: rotate(1.6deg);
+  background: linear-gradient(180deg, var(--paper-tape), var(--paper-tape-fade));
+  border-left: 1px solid var(--paper-tape-edge);
+  border-right: 1px solid var(--paper-tape-edge);
+  box-shadow: 0 1px 2px var(--paper-shadow-near);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.dateLabel { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* The one control on the note. Kept white so it reads as a field on the
+   paper rather than as part of it. */
+.date {
+  padding: 6px var(--space-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  border-radius: var(--radius-small);
+}
+
+/* Word count and save state, as one quiet line with a live dot in front. On
+   yellow paper the muted grey goes nearly invisible, so this one is darker. */
+.status { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--paper-muted); }
+
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rise); flex-shrink: 0; }
+.dotBusy { background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+.dotBad { background: var(--danger); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/*
+ * The box the highlights are measured inside.
+ *
+ * `display: block`, not flex: the backdrop is taken out of the flow and laid
+ * exactly over the textarea, and a flex row would have put the two side by
+ * side instead - which is what happened the first time, leaving half a sheet
+ * to write on.
+ */
+.writing { position: relative; flex: 1; min-height: 0; }
+
+/*
+ * The writing itself. Held to a reading measure rather than run to the full
+ * width of the sheet - a line of sixty characters is read; a line of a hundred
+ * and sixty is scanned.
+ *
+ * The textarea and the layer behind it share every property that decides where
+ * a character lands. One declaration on purpose: the moment the two disagree
+ * about a font, a width or a margin, every highlight slides off its word.
+ */
+.text, .backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: 60ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-hand);
+  font-size: 22px;
+  line-height: 34px;
+  letter-spacing: 0.01em;
+  /* A textarea wraps and keeps its line breaks; the layer under it must do
+     both, or the marks drift a line further down with every wrap. */
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  /*
+   * The gutter is reserved on both, always.
+   *
+   * Without it, a long entry gives the textarea a scrollbar and the layer
+   * behind it none - so the two wrap at different words, and every line below
+   * the first wrap is highlighted in the wrong place.
+   */
+  scrollbar-gutter: stable;
+}
+
+.text {
+  z-index: 1;
+  resize: none;
+  outline: none;
+  /* Transparent, so the marks painted underneath show around the letters
+     rather than being covered by a white field. */
+  background: transparent;
+  color: var(--paper-ink);
+  overflow-y: auto;
+}
+.text::placeholder { color: var(--paper-ink-soft); }
+
+/*
+ * The highlights. Same box, same type, and no visible text of its own - the
+ * characters are there only to put the marks in the right places, so they are
+ * drawn in nothing at all.
+ *
+ * `pointer-events: none` is what keeps it out of the way: it covers the same
+ * pixels as the textarea, and without it every click would land on a div.
+ */
+.backdrop {
+  z-index: 0;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--paper-rule);
+}
+
+.footer p { margin: 0; color: var(--paper-muted); }
+.footer code { background: var(--paper-inset); color: var(--paper-ink); }
+
+/*
+ * The way out of this screen, and it says where it goes. "Done" said the
+ * writing was finished, which is a thing only the writer can decide; this
+ * names what actually happens next.
+ */
+.summarize {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 12px var(--space-4);
+  border: none;
+  border-radius: 999px;
+  /* Ink blue, not the app's orange: orange on yellow paper is two warm
+     colours a shade apart, which reads as a smudge rather than a button. */
+  background: linear-gradient(140deg, var(--note-action-from), var(--note-action-to));
+  color: var(--note-action-text);
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--note-action-to) 40%, transparent);
+  transition: filter 140ms ease, transform 120ms ease;
+}
+.summarize:hover { filter: brightness(1.05); }
+.summarize:active { transform: scale(0.98); }
+
+/* Nothing written yet is not a failure state, so it goes quiet rather than
+   red - and quiet here means the paper showing through, not a grey chip from
+   the interface palette sitting on a yellow note. */
+.summarize:disabled {
+  background: color-mix(in srgb, var(--paper-ink) 10%, transparent);
+  color: color-mix(in srgb, var(--paper-ink) 45%, transparent);
+  box-shadow: none;
+  cursor: default;
+  filter: none;
+}
+
+.error { color: var(--danger); }
+
+@media (max-width: 620px) {
+  .paper { padding: var(--space-4) var(--space-3) var(--space-3); }
+  /* The tilt costs width, and on a phone there is none to spare. */
+  .paper { transform: none; }
+  .text { font-size: 20px; line-height: 32px; }
+  .footer { flex-direction: column-reverse; align-items: stretch; gap: var(--space-2); }
+  .summarize { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dotBusy { animation: none; }
+  .summarize { transition: none; }
+  .summarize:active { transform: none; }
+}

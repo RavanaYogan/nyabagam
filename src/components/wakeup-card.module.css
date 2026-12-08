@@ -1,0 +1,167 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Or the card widens to fit the strip instead of the strip scrolling. */
+  min-width: 0;
+  padding: var(--space-3);
+  text-align: center;
+}
+
+/* The same soft disc the flame sits in, so the two streak cards read as a
+   pair rather than as two different ideas about what a streak looks like. */
+.ring {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  color: var(--accent-strong);
+  background: radial-gradient(
+    circle at 50% 42%,
+    var(--accent-soft) 0%,
+    color-mix(in srgb, var(--accent-soft) 45%, transparent) 62%,
+    transparent 72%
+  );
+}
+
+.count { margin: var(--space-1) 0 0; font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -0.04em; }
+.heading { margin: 0; font-size: 16px; line-height: 21px; font-weight: 800; letter-spacing: -0.02em; }
+.note { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: 13px; line-height: 19px; }
+
+.today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+
+.field { display: flex; flex-direction: column; gap: 1px; }
+
+.time {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0;
+}
+.time:disabled { color: var(--text-muted); }
+
+.good { color: var(--rise); font-weight: 600; }
+.late { color: var(--danger); font-weight: 600; }
+
+/* Seven columns, Monday to Sunday. Fixed, not scrolling: a week fits, and a
+   card you have to drag sideways to read is a card you stop reading. */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-1);
+  width: 100%;
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.day { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+
+.letter { color: var(--text-muted); }
+/* Today is bold as well as marked, so weight carries it and not colour. */
+.todayLetter { color: var(--text); font-weight: 800; }
+
+/* The time, above the circle. Tabular figures so the column does not jitter
+   between 5:40 and 11:05. */
+.clock {
+  font-size: 10px;
+  line-height: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.onTimeText { color: var(--accent-strong); }
+.lateText { color: var(--danger); }
+
+/* The verdict alone: filled when you were up in time, ringed red when you
+   were late, a plain outline when nothing was logged. */
+.mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--border);
+}
+
+/* On time: filled. Late: outlined in the warning colour with the time still
+   readable. Nothing logged: an empty box. Three different things, three
+   different shapes - never the same shape in three colours. */
+.onTime { background: linear-gradient(150deg, var(--flame-from), var(--flame-to)); box-shadow: none; color: var(--accent-text); }
+.wasLate { box-shadow: inset 0 0 0 1.5px var(--danger); color: var(--danger); }
+/* Still an outline - with no shadow at all a day ahead simply vanished. */
+.future { box-shadow: inset 0 0 0 1.5px var(--border); opacity: 0.45; }
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.target {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.target:hover { color: var(--accent-strong); text-decoration: underline; }
+
+/*
+ * A time the sync read out of an entry rather than one you typed.
+ *
+ * A dotted underline, not a different colour: whether you were up in time is
+ * what the colour says, and where the number came from is a separate fact
+ * that must not compete with it. The title on the mark says it in words.
+ */
+.fromDiary { border-bottom: 1.5px dotted currentColor; }
+
+/* The sun, on the row that says when you got up. */
+.sun {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* The bed, inline with the words it belongs to. */
+.targetField span { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* The whole card opens the log. An overlay rather than a wrapper: the card
+   holds a heading, a time field and a button, and none of those belong inside
+   an anchor. */
+.cardLink { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.card:has(.cardLink:hover), .card:has(.cardLink:focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--flame-to) 20%, transparent);
+}
+.cardLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Above the overlay, so the time you set and the target you change are still
+   reachable. */
+.today, .footer { position: relative; z-index: 2; }

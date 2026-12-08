@@ -1,0 +1,68 @@
+.page { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-4); }
+.page h1 { margin: 0; }
+.page p { margin: 0; }
+
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.back { color: var(--accent-strong); }
+.back:hover { text-decoration: underline; }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+
+.metric { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); }
+.figure { font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.02em; }
+
+.range { margin-top: calc(var(--space-3) * -1); }
+
+.month { margin: 0 0 var(--space-2); }
+
+.list { display: flex; flex-direction: column; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+
+/*
+ * One morning per row: what it was, when, and how far off the target. The
+ * three are separate columns rather than one sentence, because the eye is
+ * scanning a column of times here, not reading.
+ */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+/* Sun for a morning you won, bed for one that got away. The icon differs as
+   well as the colour, so the row is readable without either. */
+.onTime { background: var(--accent-soft); color: var(--accent-strong); }
+.late { background: var(--background-element); color: var(--text-muted); }
+
+.when { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.date { font-size: 14px; font-weight: 600; }
+
+.time {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.good { color: var(--rise); font-weight: 600; white-space: nowrap; }
+.bad { color: var(--danger); font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 560px) {
+  /* The drift drops below the time rather than squeezing four columns into a
+     phone. */
+  .row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .row .bad, .row .good { grid-column: 2 / -1; }
+}

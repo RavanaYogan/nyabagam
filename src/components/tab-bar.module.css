@@ -1,0 +1,178 @@
+/*
+ * A single row across the top, pinned. Six links centred, the avatar pushed to
+ * the far edge - so the navigation reads as one object rather than a row of
+ * buttons drifting apart on a wide screen.
+ */
+/*
+ * Glass, not a panel.
+ *
+ * The dotted ground and the top of the page show through it. The blur is what
+ * keeps that readable - at this opacity without one, a line of text scrolling
+ * under the bar would still be legible through it, and two sets of words in
+ * the same place is worse than either.
+ *
+ * `saturate` because blurring alone washes the orange out, so the accent
+ * under the bar would sit a shade duller than the same orange beside it.
+ */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+/* A browser without backdrop-filter gets an opaque bar rather than text over
+   text. Mozilla has it, Safari has it; this is for the ones that do not. */
+@supports not (backdrop-filter: blur(1px)) {
+  .bar { background: var(--card); }
+}
+
+/*
+ * Three columns, and the outer two are the same width. `flex: 1` on the links
+ * centred them inside the space LEFT OVER beside the avatar, which is not the
+ * centre of the page - the whole row sat a little left of true. A symmetric
+ * grid is what makes the centre the centre.
+ */
+.inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: 6px var(--space-3);
+}
+
+.list {
+  position: relative;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.list::-webkit-scrollbar { display: none; }
+
+/*
+ * The travelling pill. Measured in JS and moved by transform, so it slides
+ * between tabs on the compositor instead of being redrawn in a new place.
+ * It sits behind the links; the label on top of it is the accent text.
+ */
+.pill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--flame-to) 32%, transparent);
+  pointer-events: none;
+  list-style: none;
+}
+/* Only once it has been placed. Animating the first measurement would slide
+   it in from the left edge on every page load. */
+.pillMoves { transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1), width 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.tab:hover { background: var(--background-element); color: var(--text); }
+/* A press should be felt, and settle at once. */
+.tab:active { transform: scale(0.96); }
+
+/*
+ * Current: the pill behind it, reversed-out ink, heavier weight, and
+ * aria-current. Four signals, so where you are never rests on hue alone. The
+ * background is the pill's, not the link's - one surface that moves.
+ */
+.active {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.active:hover { background: transparent; color: var(--accent-text); }
+
+/*
+ * Your own picture when one has been chosen, your initial when it has not.
+ * The ring is drawn either way, so the corner does not change shape depending
+ * on whether there is a file behind it.
+ */
+.avatar {
+  grid-column: 3;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+  font-size: 15px;
+}
+.avatarImage { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/*
+ * Narrow: the icons carry it rather than six labels wrapping into a second
+ * row. The label is hidden from the eye but NOT from a screen reader -
+ * display:none would take the link's only accessible name with it and leave
+ * six buttons called nothing.
+ */
+@media (max-width: 1060px) {
+  .labelText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tab { padding: 8px 10px; }
+}
+
+/* Narrow: the row takes the whole width rather than being centred in a third
+   of it, and the avatar keeps its corner. */
+@media (max-width: 620px) {
+  .inner { grid-template-columns: 1fr auto; gap: var(--space-2); }
+  .list { grid-column: 1; justify-content: space-between; gap: 2px; }
+  .avatar { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab { transition: none; }
+  .tab:active { transform: none; }
+  /* The pill still marks the page; it just stops travelling to it. */
+  .pillMoves { transition: none; }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

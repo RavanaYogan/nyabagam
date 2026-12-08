@@ -1,0 +1,99 @@
+.page { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-4); }
+
+.header p { margin: 0 0 var(--space-1); }
+.greeting {
+  margin: 0;
+  font-size: 34px;
+  line-height: 42px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/*
+ * The one action the app exists for, so it is the only orange surface on the
+ * page - a filled button rather than a tinted notice. The arrow stands in for
+ * "go"; the whole strip is the target.
+ */
+.write {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-large);
+  background: linear-gradient(115deg, var(--accent) 0%, var(--flame-to) 55%, var(--accent-strong) 100%);
+  color: var(--accent-text);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--flame-to) 28%, transparent);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+.write:hover { filter: brightness(1.05); box-shadow: 0 10px 26px color-mix(in srgb, var(--flame-to) 38%, transparent); }
+.write:active { transform: scale(0.995); }
+
+.writeText { display: flex; flex-direction: column; gap: 2px; }
+.writeTitle { font-size: 20px; line-height: 26px; font-weight: 800; color: var(--accent-text); letter-spacing: -0.02em; }
+/* On an orange ground the sub-line is the same ink held back, not grey - grey
+   text on orange is the one combination here that fails to read. */
+.writeText .caption, .writeText span:last-child { color: color-mix(in srgb, var(--accent-text) 88%, transparent); }
+
+/* Reversed out: white disc, orange arrow, so it still reads as a target on a
+   ground that is already accent-coloured. */
+.writeGo {
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-text);
+  color: var(--accent-strong);
+  font-size: 19px;
+  box-shadow: 0 6px 16px rgba(16, 18, 22, 0.16);
+}
+
+/*
+ * Streak, Insights and Calendar, side by side. They stack on a phone and pair
+ * up on a tablet before reaching three across.
+ *
+ * Stretched, not top-aligned: three cards of three different heights read as
+ * three unrelated panels. Each card fills the row, so the trio is one block
+ * with one bottom edge.
+ */
+.cards { display: grid; grid-template-columns: 1fr; gap: var(--space-3); align-items: stretch; }
+.cards > * { height: 100%; }
+
+
+@media (min-width: 680px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd number of cards leaves the last one alone on its row, so it takes
+     the whole row rather than half of it and a hole. `:nth-child(odd)` on the
+     last child is how CSS asks whether the count is odd. */
+  .cards > *:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/*
+ * Six columns, used as three across.
+ *
+ * Six of them in twos, so both rows are full. The grid is six rather than
+ * three so a card can take half a row when there is an odd one out.
+ */
+@media (min-width: 1000px) {
+  .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cards > * { grid-column: span 2; }
+  .cards > *:last-child:nth-child(3n + 1) { grid-column: span 6; }
+}
+
+.sectionHead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-3); }
+.recentHeading { margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
+.allEntries { color: var(--accent-strong); }
+.allEntries:hover { text-decoration: underline; }
+
+.list { display: flex; flex-direction: column; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+
+/*
+ * A read failure is not an empty state. It gets the danger border and the word
+ * "could not", because the two look identical otherwise and only one of them
+ * means something is wrong.
+ */
+.failure { padding: var(--space-3); border-color: var(--danger); }
+.failure p { margin: 0 0 var(--space-1); }
+.failure p:last-child { margin-bottom: 0; }

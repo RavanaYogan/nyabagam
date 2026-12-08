@@ -1,0 +1,142 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.header h1,
+.header p {
+  margin: 0;
+}
+
+.tags,
+.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.tag {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--card);
+  font-size: 13px;
+}
+
+.money {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2);
+}
+
+.money div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+}
+
+.body h2,
+.events + h2 {
+  margin: 0 0 var(--space-2);
+}
+
+.raw {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 17px;
+  line-height: 28px;
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.event {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+}
+
+.eventHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.eventMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-half);
+}
+
+.source {
+  margin: var(--space-2) 0 0;
+  font-style: italic;
+}
+
+/* Numbered, because the order they were written in is the order they were
+   done in, and a list of the day's work reordered reads as a different day. */
+.tasks {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.task {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.task::marker { color: var(--text-muted); font-size: 13px; }
+
+/* The heading and the way to change what is under it, on one line. */
+.bodyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+.bodyHead h2 { margin: 0; }
+
+.edit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  padding: 5px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+.edit:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+@media (prefers-reduced-motion: reduce) {
+  .edit { transition: none; }
+}

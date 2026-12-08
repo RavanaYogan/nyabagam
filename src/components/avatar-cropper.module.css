@@ -1,0 +1,80 @@
+.cropper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 320px;
+}
+.cropper p { margin: 0; }
+
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-medium);
+  background: var(--background-selected);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.frame:active { cursor: grabbing; }
+
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  max-width: none;
+  display: block;
+  /* The picture is being positioned by hand; smoothing it while dragging is
+     the browser guessing at a different crop from the one being chosen. */
+  image-rendering: auto;
+}
+
+/*
+ * A dimmed square with a circular hole. One element: a huge ring-shaped
+ * shadow spilling inwards from a transparent circle, which is cheaper and
+ * sharper than stacking four dimmed rectangles around it.
+ */
+.mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(16, 18, 22, 0.45);
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: -2px;
+}
+
+.zoom { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.slider { width: 100%; accent-color: var(--accent); }
+
+.buttons { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+.use {
+  padding: 10px var(--space-3);
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--flame-to) 28%, transparent);
+}
+.use:hover { filter: brightness(1.05); }
+.use:disabled { background: var(--background-element); color: var(--text-muted); box-shadow: none; cursor: default; }
+
+.cancel {
+  padding: 10px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cancel:hover { border-color: var(--border-strong); color: var(--text); }
+
+.bad { color: var(--danger); }

@@ -1,0 +1,43 @@
+/*
+ * Two marks, two meanings.
+ *
+ * A name is a person, so it takes the accent - the colour this app already
+ * means "yours" with. A task is work you marked as done, so it takes a
+ * highlighter's yellow, which is what a person reaches for on paper for
+ * exactly this. Neither is only a colour: one is prefixed with `@` and the
+ * other with `Task:`, and both are `<mark>`, which a screen reader announces.
+ */
+
+/*
+ * NOTHING HERE MAY CHANGE HOW WIDE THE TEXT IS.
+ *
+ * These marks are drawn twice: once on the page, where they are the text, and
+ * once on a layer behind the editor's textarea, where they have to line up
+ * with characters the browser laid out without them. Padding, a heavier
+ * weight, letter-spacing - each makes the marked run a little wider than the
+ * real one, and the error accumulates, so by the fourth name the highlight is
+ * sitting on the word after it. That is the bug this comment exists to stop
+ * coming back.
+ *
+ * Colour, background and box-shadow are free: none of them move a glyph. The
+ * breathing room a padding would give comes from a shadow spread instead.
+ */
+.mention {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent-strong);
+}
+
+/* Same rule: background and radius only, nothing that moves a character. */
+.task {
+  border-radius: 3px;
+  /* The colour of the pen, not of the interface: a highlighter, and never
+     the brand orange, which on a line of text reads as an error. */
+  background: var(--highlight);
+  /* Boxed to the line, so a wrapped task reads as one stripe rather than two
+     ragged ones. */
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: inherit;
+}

@@ -1,0 +1,60 @@
+/*
+ * A face, a name, and whatever the caller puts under it.
+ *
+ * The whole tile is the link, so it is an anchor rather than a box with an
+ * overlay in it - there is nothing else on a tile to press any more.
+ */
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding: var(--space-2) var(--space-1);
+  text-align: center;
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.face { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
+/* The initial rides on the shoulder of the figure: with no picture every face
+   is the same drawing, and this is what tells two of them apart. */
+.initial {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 2px solid var(--card);
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.name {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  /* A long name shortens rather than widening its column. */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

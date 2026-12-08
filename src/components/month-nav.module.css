@@ -1,0 +1,12 @@
+.nav { display: flex; align-items: center; gap: var(--space-3); }
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+.step:hover { background: var(--background-element); }
+.disabled { color: var(--text-muted); border-color: var(--background-element); cursor: default; }
+.disabled:hover { background: none; }

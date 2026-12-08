@@ -1,0 +1,34 @@
+.page { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); }
+.page h1 { margin: 0; }
+.page h2 { margin: var(--space-3) 0 var(--space-2); }
+.page p { margin: 0; }
+
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+
+.toggle { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-large); background: var(--background-element); align-self: flex-start; }
+.option { padding: var(--space-1) var(--space-3); border-radius: var(--radius-large); font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.option:hover { color: var(--text-secondary); }
+/* Filled and bold and aria-current: three signals, not one colour. */
+.current { background: var(--background); color: var(--text); }
+
+.total { margin: var(--space-2) 0; }
+
+.slices, .lines, .days { display: flex; flex-direction: column; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+
+.slice { display: flex; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-medium); }
+.slice:hover { background: var(--background-element); border-color: var(--text-muted); }
+.emoji { font-size: 20px; line-height: 24px; }
+.sliceBody { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.sliceHead { display: flex; justify-content: space-between; gap: var(--space-3); }
+
+.track { height: 8px; border-radius: 4px; background: var(--background-element); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: 4px; }
+
+.line { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-medium); }
+.line:hover { background: var(--background-element); border-color: var(--text-muted); }
+.lineHead { display: flex; justify-content: space-between; gap: var(--space-3); }
+.source { font-style: italic; }
+
+.day { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); }
+
+.bad { color: var(--danger); }

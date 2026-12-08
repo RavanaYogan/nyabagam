@@ -1,0 +1,48 @@
+/*
+ * Above the row's own link, which covers the whole box. Without the raise
+ * these would be under it and every press would open the entry instead.
+ */
+.actions, .confirm {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+.action {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text-muted);
+  transition: color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+
+.action:hover { color: var(--accent-strong); border-color: var(--accent); }
+.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+.confirm { gap: var(--space-2); }
+
+.yes, .no {
+  padding: 4px var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 700;
+}
+.yes { border-color: var(--danger); color: var(--danger); }
+.yes:hover { background: var(--danger); color: var(--accent-text); }
+.yes:disabled { opacity: 0.6; cursor: default; }
+.no { color: var(--text-secondary); }
+.no:hover { border-color: var(--border-strong); color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .action { transition: none; }
+}

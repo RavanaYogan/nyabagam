@@ -1,0 +1,45 @@
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background-element);
+  align-self: flex-start;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px var(--space-3);
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 140ms ease, color 140ms ease;
+}
+.choice:hover { color: var(--text); }
+
+/*
+ * Chosen: filled, reversed out, and `aria-checked`. Three signals, so which
+ * theme is on never rests on a tint - which is exactly the thing a person
+ * changing the theme is least able to judge.
+ */
+.chosen {
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+  font-weight: 700;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--flame-to) 28%, transparent);
+}
+.chosen:hover { color: var(--accent-text); }
+
+.note { padding: 0 var(--space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .choice { transition: none; }
+}

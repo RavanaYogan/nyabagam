@@ -1,0 +1,116 @@
+/*
+ * Bottom right, above everything, on every page that is not already an
+ * asking or a writing screen.
+ */
+.button {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--flame-to) 40%, transparent);
+  transition: transform 160ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 160ms ease;
+}
+
+.button:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--flame-to) 50%, transparent);
+}
+.button:active { transform: translateY(-1px) scale(0.98); }
+
+/* Open, it is a close button and stops selling itself. */
+.buttonOpen {
+  background: var(--card);
+  color: var(--text-secondary);
+  box-shadow: 0 8px 22px rgba(16, 18, 22, 0.18);
+}
+.buttonOpen:hover { color: var(--text); }
+
+/*
+ * The panel sits above the button and grows upward. Capped to the viewport so
+ * it can never run off the top of a short window, which is where a chat panel
+ * pinned to the bottom usually breaks.
+ */
+.panel {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + 58px + var(--space-2));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - var(--space-4) * 2));
+  height: min(560px, calc(100dvh - 160px));
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-large);
+  background: var(--card);
+  box-shadow: 0 24px 60px rgba(16, 18, 22, 0.24);
+  animation: rise 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(140deg, var(--accent-soft), var(--card));
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--flame-from), var(--flame-to));
+  color: var(--accent-text);
+}
+
+.who { display: flex; flex-direction: column; gap: 0; margin-right: auto; min-width: 0; }
+.name { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+
+.expand, .close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+}
+.expand:hover, .close:hover { background: var(--card); color: var(--accent-strong); }
+
+/* The chat fills what is left, and scrolls inside it. */
+.body { flex: 1; min-height: 0; display: flex; padding: 0 var(--space-3) var(--space-3); }
+
+@media (max-width: 520px) {
+  .button { right: var(--space-3); bottom: var(--space-3); width: 52px; height: 52px; }
+  .panel {
+    right: var(--space-3);
+    left: var(--space-3);
+    width: auto;
+    bottom: calc(var(--space-3) + 52px + var(--space-2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+  .button:hover, .button:active { transform: none; }
+  .panel { animation: none; }
+}

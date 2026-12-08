@@ -1,0 +1,59 @@
+.page { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); }
+.page h1 { margin: 0 0 var(--space-1); }
+
+.card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.card p { margin: 0; }
+.heading { margin: 0; font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.02em; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: var(--space-2); margin: var(--space-1) 0 0; }
+.facts dt, .facts dd { margin: 0; }
+.facts dd { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+
+.files, .problems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.file { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.file:last-child { border-bottom: none; }
+
+.problems li { padding: var(--space-2); border: 1px solid var(--danger); border-radius: var(--radius-small); }
+
+.bad { color: var(--danger); }
+.warn { color: var(--danger); }
+
+/* The trash count is a way in, so it reads as one. */
+.factGo { color: var(--accent-strong); font-weight: 700; }
+.factGo:hover { text-decoration: underline; }
+
+/* Days with more than one entry, and what each one is. */
+.duplicates { display: flex; flex-direction: column; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+
+.duplicate {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+}
+
+.dupeEntries { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: var(--space-1) 0 0; padding: 0; }
+
+.dupeEntry { color: var(--text-secondary); }
+.dupeEntry:hover { color: var(--accent-strong); text-decoration: underline; }
+
+/* One sitting: what it was, whether it has been read, and what you can do
+   about it. */
+.dupeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px 0;
+  flex-wrap: wrap;
+}
+.dupeRow .dupeEntry { margin-right: auto; }
+
+.dupeState {
+  padding: 1px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
