@@ -11,6 +11,11 @@ to the entry each answer came from.
 It runs entirely on your machine. Nothing is hosted, there is no account, and
 there is no server holding your diary.
 
+<p align="center">
+  <img src="docs/en-diary-promo.webp" width="640" alt="Nyabagam promo: write a paragraph with @mentions, see the day summarised with money spent and people met, browse the month, ask questions answered from your own entries, and keep every entry as a plain Markdown file">
+</p>
+<p align="center"><sub>Shown with made-up entries.</sub></p>
+
 ---
 
 ## What it is for
