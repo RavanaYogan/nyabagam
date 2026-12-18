@@ -1,10 +1,10 @@
 'use client';
 
-import { mdiAutoFix, mdiFountainPen } from '@mdi/js';
+import { mdiAutoFix, mdiFountainPen, mdiMicrophone } from '@mdi/js';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { saveEntry } from '@/app/actions';
+import { saveEntry, transcribeVoiceNote } from '@/app/actions';
 import { Icon } from '@/components/icon';
 import { MarkedText } from '@/components/marked-text';
 import { MentionMenu } from '@/components/mention-menu';
@@ -47,6 +47,9 @@ export function Editor({
   const [text, setText] = useState(initialText);
   const [entryDate, setEntryDate] = useState(initialDate ?? today);
   const [saveState, setSaveState] = useState<SaveState>('clean');
+  // A voice note being turned into words, or the reason it could not be.
+  const [voice, setVoice] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
+  const voiceInput = useRef<HTMLInputElement>(null);
 
   // Refs, not state: the autosave timer reads these after the component has
   // stopped re-rendering, so a value closed over at keystroke time would be
@@ -162,6 +165,38 @@ export function Editor({
     },
     [],
   );
+
+  /**
+   * A recording, transcribed and added to the end of the entry.
+   *
+   * Added, never swapped in: whatever is already written stays, and the words
+   * from the recording become the next paragraph. Saved at once rather than
+   * after the usual pause, because a transcript that took a model call to get
+   * should not be one closed tab from gone - and once it is in the entry,
+   * Summarize reads it like anything typed.
+   */
+  const addVoiceNote = async (file: File) => {
+    setVoice({ busy: true, error: null });
+    const form = new FormData();
+    form.append('audio', file);
+
+    try {
+      const result = await transcribeVoiceNote(form);
+      if (!result.ok) {
+        setVoice({ busy: false, error: result.reason });
+        return;
+      }
+
+      const current = latestText.current.trimEnd();
+      const next = current.length > 0 ? `${current}\n\n${result.text}` : result.text;
+      onChangeText(next);
+      if (timer.current) clearTimeout(timer.current);
+      await save();
+      setVoice({ busy: false, error: null });
+    } catch {
+      setVoice({ busy: false, error: 'Could not transcribe that recording.' });
+    }
+  };
 
   const words = countWords(text);
 
@@ -300,25 +335,57 @@ export function Editor({
 
         <div className={styles.footer}>
           <p className="caption muted">
-            Saved as you type, to a file in <code>diary/</code>. Type <code>@</code> to name
-            someone.
+            {voice.busy ? (
+              'Transcribing your voice note…'
+            ) : voice.error ? (
+              <span className={styles.error} role="alert">
+                {voice.error}
+              </span>
+            ) : (
+              <>
+                Saved as you type, to a file in <code>diary/</code>. Type <code>@</code> to name
+                someone.
+              </>
+            )}
           </p>
-          <button
-            type="button"
-            className={styles.summarize}
-            disabled={words === 0}
-            onClick={async () => {
-              if (timer.current) clearTimeout(timer.current);
-              await save();
-              // Straight to the entry, where Summarize is. Writing never waits
-              // on a model: the paragraph is on disk by now, and asking for a
-              // summary is a separate decision made on a separate screen.
-              router.push(uid.current ? `/day/${uid.current}` : '/timeline');
-              router.refresh();
-            }}>
-            <Icon path={mdiAutoFix} size={18} />
-            Summarize your day
-          </button>
+          <div className={styles.actions}>
+            <input
+              ref={voiceInput}
+              type="file"
+              accept="audio/*,.m4a,.opus,.ogg,.aac,.flac"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                // Cleared so choosing the same file again still fires.
+                event.target.value = '';
+                if (file) void addVoiceNote(file);
+              }}
+            />
+            <button
+              type="button"
+              className={styles.voice}
+              disabled={voice.busy}
+              onClick={() => voiceInput.current?.click()}>
+              <Icon path={mdiMicrophone} size={18} />
+              {voice.busy ? 'Transcribing…' : 'Add voice note'}
+            </button>
+            <button
+              type="button"
+              className={styles.summarize}
+              disabled={words === 0 || voice.busy}
+              onClick={async () => {
+                if (timer.current) clearTimeout(timer.current);
+                await save();
+                // Straight to the entry, where Summarize is. Writing never waits
+                // on a model: the paragraph is on disk by now, and asking for a
+                // summary is a separate decision made on a separate screen.
+                router.push(uid.current ? `/day/${uid.current}` : '/timeline');
+                router.refresh();
+              }}>
+              <Icon path={mdiAutoFix} size={18} />
+              Summarize your day
+            </button>
+          </div>
         </div>
       </div>
     </div>

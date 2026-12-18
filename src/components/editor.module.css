@@ -255,3 +255,38 @@
   .summarize { transition: none; }
   .summarize:active { transform: none; }
 }
+
+/*
+ * The buttons at the foot of the note. A voice note comes before Summarize
+ * because it is more writing: it adds to the entry that Summarize then reads.
+ */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Outlined in the ink of the paper, so it reads as a second choice next to
+   the filled Summarize button rather than a rival to it. */
+.voice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 11px var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--paper-ink) 30%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.voice:hover { background: color-mix(in srgb, var(--paper-ink) 6%, transparent); }
+
+.voice:disabled { opacity: 0.6; cursor: progress; }
+
+@media (max-width: 620px) {
+  .actions { flex-direction: column-reverse; align-items: stretch; }
+  .voice { justify-content: center; }
+}

@@ -25,7 +25,9 @@ import { ask, askWithEntity } from '@/server/search/router';
 import type { EntityCandidate } from '@/server/search/parser';
 import type { AskResult } from '@/types/answer';
 import { removeEntryFile, writeEntryFile } from '@/server/diary';
+import { hasApiKey } from '@/server/ai/extract';
 import { checkModel, type ModelHealth } from '@/server/ai/health';
+import { audioTypeFor, MAX_AUDIO_BYTES, transcribeAudio } from '@/server/ai/transcribe';
 import { removePersonPicture, writePersonPicture } from '@/server/people-pictures';
 import { removeAvatar, writeAvatar } from '@/server/profile';
 import { addTodo, clearDone, removeTodo, toggleTodo, type Todo } from '@/server/todos';
@@ -181,6 +183,39 @@ export async function summarize(uid: string): Promise<SummaryOutcome> {
   revalidatePath('/timeline');
   revalidatePath(`/day/${uid}`);
   return outcome;
+}
+
+/**
+ * A voice recording, as words for the entry.
+ *
+ * Returns the text and nothing else. The editor puts it into the entry and
+ * saves it like typing, so the transcript lives in the diary file and is part
+ * of what Summarize reads - the recording itself is not kept.
+ */
+export async function transcribeVoiceNote(
+  form: FormData,
+): Promise<{ ok: true; text: string } | { ok: false; reason: string }> {
+  const file = form.get('audio');
+  if (!(file instanceof File) || file.size === 0) return { ok: false, reason: 'No recording chosen.' };
+  if (!hasApiKey()) {
+    return { ok: false, reason: 'No GEMINI_API_KEY set, so there is nothing to transcribe with.' };
+  }
+
+  const mimeType = audioTypeFor(file.name, file.type);
+  if (!mimeType) {
+    return { ok: false, reason: 'That file type cannot be transcribed. Use MP3, M4A, WAV, OGG, OPUS, AAC or FLAC.' };
+  }
+  if (file.size > MAX_AUDIO_BYTES) {
+    return { ok: false, reason: 'That recording is too long. Split it into parts under 200 MB.' };
+  }
+
+  try {
+    const text = await transcribeAudio(Buffer.from(await file.arrayBuffer()), mimeType);
+    if (text.length === 0) return { ok: false, reason: 'No speech was found in that recording.' };
+    return { ok: true, text };
+  } catch (error) {
+    return { ok: false, reason: error instanceof Error ? error.message : 'Could not transcribe that recording.' };
+  }
 }
 
 /**
