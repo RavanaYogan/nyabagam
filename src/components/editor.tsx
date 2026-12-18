@@ -112,7 +112,17 @@ export function Editor({
     });
   };
 
-  const save = useCallback(async () => {
+  /**
+   * The save running now, so the next one waits for it.
+   *
+   * Two saves of a new entry at once would both see no uid and both create
+   * a file. That happens as soon as anything slow sits between them - the
+   * server runs actions one at a time, so an autosave queued behind a voice
+   * note's transcription lands at the same moment as the save after it.
+   */
+  const inFlight = useRef<Promise<void>>(Promise.resolve());
+
+  const saveNow = useCallback(async () => {
     const value = latestText.current;
     if (value.trim().length === 0) {
       setSaveState('clean');
@@ -134,6 +144,12 @@ export function Editor({
       setSaveState('error');
     }
   }, []);
+
+  const save = useCallback(() => {
+    const run = inFlight.current.then(saveNow);
+    inFlight.current = run.catch(() => undefined);
+    return run;
+  }, [saveNow]);
 
   const onChangeText = (value: string) => {
     setText(value);
@@ -177,6 +193,11 @@ export function Editor({
    */
   const addVoiceNote = async (file: File) => {
     setVoice({ busy: true, error: null });
+    // Whatever is typed is saved first, so the entry exists before a call
+    // that can take a while - and the transcript is added to that entry.
+    if (timer.current) clearTimeout(timer.current);
+    await save();
+
     const form = new FormData();
     form.append('audio', file);
 
