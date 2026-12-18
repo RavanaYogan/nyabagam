@@ -49,9 +49,31 @@ Open <http://localhost:3000>.
 The key lives in `.env.local`, which is gitignored, is read only on the server,
 and is never sent to the browser.
 
+### As a desktop app (Windows)
+
+So the diary opens from a shortcut, with no editor or terminal left open:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File desktop\install.ps1
+```
+
+This builds the app and adds **Nyabagam** to the desktop and the Start menu.
+Opening it starts the server in the background (on `127.0.0.1:3017`, so only
+this PC can reach it) and shows the diary in its own window. It rebuilds by
+itself after a `git pull`. Closing the window leaves the server running so the
+next open is instant; **Stop Nyabagam** in the Start menu stops it. Add
+`-Remove` to take the shortcuts away again.
+
+### Voice notes
+
+**Add voice note** under the entry takes a recording (MP3, M4A, WAV, OGG,
+OPUS, AAC or FLAC), has Gemini transcribe it word for word, and adds the words
+to the end of the entry. From there it is part of the entry like anything
+typed, so Summarize reads it. The recording itself is not kept.
+
 ### Without a key
 
-Everything except summarising and the two model-backed answer tiers works with
+Everything except summarising, voice notes and the two model-backed answer tiers works with
 no key at all: writing, reading, the calendar, insights, spending, and keyword
 search over your entries. The diary is fully usable offline; the model only
 adds the derived layer on top.
