@@ -194,6 +194,7 @@
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -262,9 +263,11 @@
  */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
-  flex-shrink: 0;
+  margin-left: auto;
 }
 
 /* Outlined in the ink of the paper, so it reads as a second choice next to
@@ -286,7 +289,99 @@
 
 .voice:disabled { opacity: 0.6; cursor: progress; }
 
+/*
+ * Recording. Red, the one colour every recorder in the world uses for "the
+ * microphone is on", with a dot that pulses and a meter that follows your
+ * voice - so there is no doubt it is listening, and no doubt how to stop.
+ */
+.recording {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 11px var(--space-4) 11px 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--paper-ink);
+  font-weight: 700;
+  cursor: pointer;
+  animation: rec-in 260ms cubic-bezier(0.3, 1.4, 0.6, 1);
+  transition: background 140ms ease, transform 120ms ease;
+}
+.recording:hover { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+.recording:active { transform: scale(0.97); }
+.recording:disabled { cursor: progress; opacity: 0.8; }
+
+@keyframes rec-in {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.recDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 60%, transparent);
+  animation: rec-pulse 1.2s ease-out infinite;
+}
+@keyframes rec-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent); }
+  100% { box-shadow: 0 0 0 9px transparent; }
+}
+
+.recTime {
+  min-width: 3.2ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--paper-muted);
+}
+
+/* Five bars, each scaled by the live level at its own strength, so they move
+   as a little wave rather than in lockstep. `--level` is set from script. */
+.meter {
+  --level: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+}
+.meter i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--danger);
+  transform-origin: center;
+  transform: scaleY(calc(0.18 + var(--level) * var(--k)));
+  transition: transform 80ms linear;
+}
+.meter i:nth-child(1) { --k: 0.45; }
+.meter i:nth-child(2) { --k: 0.8; }
+.meter i:nth-child(3) { --k: 1; }
+.meter i:nth-child(4) { --k: 0.7; }
+.meter i:nth-child(5) { --k: 0.4; }
+
+.discard {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid color-mix(in srgb, var(--paper-ink) 25%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper-muted);
+  cursor: pointer;
+}
+.discard:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .recording { animation: none; }
+  .recDot { animation: none; }
+  .meter i { transition: none; }
+}
+
 @media (max-width: 620px) {
   .actions { flex-direction: column-reverse; align-items: stretch; }
-  .voice { justify-content: center; }
+  .voice, .recording { justify-content: center; }
+  .discard { width: 100%; border-radius: 999px; }
 }

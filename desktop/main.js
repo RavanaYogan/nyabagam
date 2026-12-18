@@ -7,7 +7,7 @@
  * NYABAGAM_HOME, so installing, updating or uninstalling the app never touches
  * an entry. The folder is chosen once and remembered.
  */
-const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell, utilityProcess } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session, shell, utilityProcess } = require('electron');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
@@ -355,6 +355,19 @@ function createWindow() {
   win.loadURL(`${baseUrl}/`);
 }
 
+/**
+ * Permissions - the microphone, for recording a voice note - are granted to
+ * the diary's own page and to nothing else. Electron grants every request by
+ * default; this keeps that to the one origin the app serves itself.
+ */
+function limitPermissionsToDiary() {
+  const fromDiary = (url) => Boolean(baseUrl) && typeof url === 'string' && url.startsWith(baseUrl);
+  session.defaultSession.setPermissionRequestHandler((contents, _permission, callback, details) => {
+    callback(fromDiary(details?.requestingUrl ?? contents.getURL()));
+  });
+  session.defaultSession.setPermissionCheckHandler((_contents, _permission, origin) => fromDiary(origin));
+}
+
 // -------------------------------------------------------------------- menu --
 
 function buildMenu() {
@@ -530,6 +543,7 @@ if (!app.requestSingleInstanceLock()) {
       return;
     }
 
+    limitPermissionsToDiary();
     createWindow();
     setTimeout(() => checkForUpdates(false), 8000);
   });
