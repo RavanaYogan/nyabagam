@@ -2,6 +2,7 @@ import 'server-only';
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { inHome } from '@/server/home';
 
 /**
  * A face for each person in the diary.
@@ -16,7 +17,7 @@ import path from 'node:path';
  * worse than no pictures at all.
  */
 
-const PEOPLE_DIR = path.join(process.cwd(), 'profile', 'people');
+const PEOPLE_DIR = inHome('profile', 'people');
 
 const TYPES: Record<string, string> = {
   'image/jpeg': '.jpg',
@@ -85,7 +86,7 @@ export function writePersonPicture(canonical: string, bytes: Buffer, mimeType: s
 
   mkdirSync(PEOPLE_DIR, { recursive: true });
   removePersonPicture(canonical);
-  writeFileSync(path.join(PEOPLE_DIR, `${fileKey(canonical)}${extension}`), bytes);
+  writeFileSync(path.join(/* turbopackIgnore: true */ PEOPLE_DIR, `${fileKey(canonical)}${extension}`), bytes);
 }
 
 export function removePersonPicture(canonical: string): void {

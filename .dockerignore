@@ -39,3 +39,6 @@ docker-compose.*.yml
 # Tests and scratch output. The image runs the app; it does not run the suite.
 live-*.txt
 tsconfig.tsbuildinfo
+
+# The desktop app is packaged from its own folder and is not part of the image.
+desktop

@@ -2,6 +2,7 @@ import 'server-only';
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { inHome } from '@/server/home';
 
 /**
  * The list of things to do.
@@ -17,7 +18,7 @@ import path from 'node:path';
  * writing.
  */
 
-const PROFILE_DIR = path.join(process.cwd(), 'profile');
+const PROFILE_DIR = inHome('profile');
 const TODOS_PATH = path.join(PROFILE_DIR, 'todos.json');
 
 export type Todo = {
