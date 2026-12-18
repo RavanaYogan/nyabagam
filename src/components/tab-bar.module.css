@@ -196,20 +196,35 @@
 }
 :global(:root[data-desktop]) .tab,
 :global(:root[data-desktop]) .avatar,
-:global(:root[data-desktop]) .list {
+:global(:root[data-desktop]) .list,
+:global(:root[data-desktop]) .brand {
   -webkit-app-region: no-drag;
 }
 
+/* The name is also the app's menu button - Windows shows no menu bar on a
+   window that draws its own title bar - so it looks pressable, quietly. */
 :global(:root[data-desktop]) .brand {
   position: absolute;
   top: 50%;
-  left: 16px;
+  left: 10px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
+  padding: 5px 8px 5px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
   transform: translateY(-50%);
-  pointer-events: none;
+  transition: background 140ms ease;
 }
+:global(:root[data-desktop]) .brand:hover,
+:global(:root[data-desktop]) .brand:focus-visible {
+  background: var(--background-element);
+}
+:global(:root[data-desktop]) .brand:active .brandMark { transform: scale(0.92); }
 
 /* The app icon, drawn rather than shrunk from a picture, so it stays sharp
    at any display scale. */
@@ -226,6 +241,7 @@
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
+  transition: transform 120ms ease;
 }
 
 .brandName {
@@ -235,12 +251,12 @@
   letter-spacing: 0.01em;
 }
 
-/* Narrow: no room for the name beside the links; the buttons keep theirs. */
+/* Narrow: no room for the name beside the links; the mark and its menu stay. */
 @media (max-width: 760px) {
   :global(:root[data-desktop]) .brandName { display: none; }
-  :global(:root[data-desktop]) .bar { padding-inline: 48px var(--window-buttons); }
+  :global(:root[data-desktop]) .bar { padding-inline: 64px var(--window-buttons); }
 }
+/* The menu stays reachable at the smallest window: the mark alone. */
 @media (max-width: 620px) {
-  :global(:root[data-desktop]) .brand { display: none; }
-  :global(:root[data-desktop]) .bar { padding-inline: 0 var(--window-buttons); }
+  :global(:root[data-desktop]) .bar { padding-inline: 56px var(--window-buttons); }
 }

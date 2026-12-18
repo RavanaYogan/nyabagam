@@ -1,10 +1,11 @@
 'use client';
 
-import { mdiAutoFix, mdiFountainPen, mdiMicrophone } from '@mdi/js';
+import { mdiAutoFix, mdiClose, mdiFountainPen, mdiMicrophone, mdiStop, mdiTrayArrowUp } from '@mdi/js';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { saveEntry, transcribeVoiceNote } from '@/app/actions';
+import { formatDuration, useRecorder } from '@/components/use-recorder';
 import { Icon } from '@/components/icon';
 import { MarkedText } from '@/components/marked-text';
 import { MentionMenu } from '@/components/mention-menu';
@@ -50,6 +51,10 @@ export function Editor({
   // A voice note being turned into words, or the reason it could not be.
   const [voice, setVoice] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   const voiceInput = useRef<HTMLInputElement>(null);
+  // Spoken straight into the entry: recorded here, then transcribed and added
+  // the same way as an uploaded recording.
+  const recorder = useRecorder((file) => void addVoiceNote(file));
+  const recording = recorder.phase !== 'idle';
 
   // Refs, not state: the autosave timer reads these after the component has
   // stopped re-rendering, so a value closed over at keystroke time would be
@@ -192,6 +197,7 @@ export function Editor({
    * Summarize reads it like anything typed.
    */
   const addVoiceNote = async (file: File) => {
+    recorder.clearError();
     setVoice({ busy: true, error: null });
     // Whatever is typed is saved first, so the entry exists before a call
     // that can take a while - and the transcript is added to that entry.
@@ -358,9 +364,11 @@ export function Editor({
           <p className="caption muted">
             {voice.busy ? (
               'Transcribing your voice note…'
-            ) : voice.error ? (
+            ) : recording ? (
+              'Recording… press Stop when you are done, and the words are added to this entry.'
+            ) : voice.error || recorder.error ? (
               <span className={styles.error} role="alert">
-                {voice.error}
+                {voice.error ?? recorder.error}
               </span>
             ) : (
               <>
@@ -382,18 +390,70 @@ export function Editor({
                 if (file) void addVoiceNote(file);
               }}
             />
-            <button
-              type="button"
-              className={styles.voice}
-              disabled={voice.busy}
-              onClick={() => voiceInput.current?.click()}>
-              <Icon path={mdiMicrophone} size={18} />
-              {voice.busy ? 'Transcribing…' : 'Add voice note'}
-            </button>
+            {recording ? (
+              <>
+                {/* Stop is the big target: it is what you reach for when you
+                    have finished speaking. The bars follow your voice, so it
+                    is plain the microphone is hearing you. */}
+                <button
+                  type="button"
+                  className={styles.recording}
+                  disabled={recorder.phase === 'starting'}
+                  onClick={recorder.stop}
+                  aria-label="Stop recording">
+                  <span className={styles.recDot} aria-hidden="true" />
+                  <Icon path={mdiStop} size={18} />
+                  Stop
+                  <span className={styles.recTime} aria-hidden="true">
+                    {formatDuration(recorder.seconds)}
+                  </span>
+                  <span
+                    ref={(element) => {
+                      recorder.meter.current = element;
+                    }}
+                    className={styles.meter}
+                    aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.discard}
+                  onClick={recorder.cancel}
+                  aria-label="Discard this recording"
+                  title="Discard this recording">
+                  <Icon path={mdiClose} size={18} />
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={styles.voice}
+                  disabled={voice.busy}
+                  onClick={() => void recorder.start()}>
+                  <Icon path={mdiMicrophone} size={18} />
+                  {voice.busy ? 'Transcribing…' : 'Record'}
+                </button>
+                <button
+                  type="button"
+                  className={styles.voice}
+                  disabled={voice.busy}
+                  onClick={() => voiceInput.current?.click()}
+                  title="Upload a recording: m4a, mp3, wav, ogg, opus, aac, flac or webm">
+                  <Icon path={mdiTrayArrowUp} size={18} />
+                  Upload audio
+                </button>
+              </>
+            )}
             <button
               type="button"
               className={styles.summarize}
-              disabled={words === 0 || voice.busy}
+              disabled={words === 0 || voice.busy || recording}
               onClick={async () => {
                 if (timer.current) clearTimeout(timer.current);
                 await save();

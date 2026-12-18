@@ -87,10 +87,17 @@ raise `version` in `desktop/package.json`, then either upload the files from
 
 ### Voice notes
 
-**Add voice note** under the entry takes a recording (MP3, M4A, WAV, OGG,
-OPUS, AAC or FLAC), has Gemini transcribe it word for word, and adds the words
-to the end of the entry. From there it is part of the entry like anything
-typed, so Summarize reads it. The recording itself is not kept.
+Two ways in, under the entry:
+
+- **Record** speaks straight into the entry: press it, talk, press **Stop**.
+  The bars follow your voice while it listens; the cross throws the recording
+  away. The first time, Windows may ask to let Nyabagam use the microphone.
+- **Upload audio** takes a recording you already have (MP3, M4A, WAV, OGG,
+  OPUS, AAC, FLAC or WebM).
+
+Either way Gemini transcribes it word for word and the words are added to the
+end of the entry. From there it is part of the entry like anything typed, so
+Summarize reads it. The recording itself is not kept.
 
 ### Without a key
 
