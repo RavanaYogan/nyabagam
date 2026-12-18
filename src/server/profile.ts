@@ -2,6 +2,7 @@ import 'server-only';
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { inHome } from '@/server/home';
 
 /**
  * Your picture.
@@ -16,7 +17,7 @@ import path from 'node:path';
  * would not come back.
  */
 
-const PROFILE_DIR = path.join(process.cwd(), 'profile');
+const PROFILE_DIR = inHome('profile');
 const BASENAME = 'avatar';
 
 /**

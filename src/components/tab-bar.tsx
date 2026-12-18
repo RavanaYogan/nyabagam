@@ -92,6 +92,13 @@ export function TabBar() {
 
   return (
     <header className={styles.bar}>
+      {/* Shown only inside the Windows app, where this bar is the window's
+          title bar. Hidden from screen readers: the window title already
+          says the name. */}
+      <div className={styles.brand} aria-hidden="true">
+        <span className={styles.brandMark}>நி</span>
+        <span className={styles.brandName}>Nyabagam</span>
+      </div>
       <nav className={styles.inner} aria-label="Main">
         <ul className={styles.list} ref={listRef}>
           {/* An li rather than a bare span: it lives inside the list so it

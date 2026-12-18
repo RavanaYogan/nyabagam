@@ -10,6 +10,16 @@ const nextConfig: NextConfig = {
    */
   output: 'standalone',
 
+  /*
+   * Never your writing. The tracer follows the server's file reads, and the
+   * diary, the index and your pictures are read from disk - so without this
+   * `.next/standalone` came out holding real entries, the database and the
+   * profile photos, ready to be copied into a container or an installer.
+   */
+  outputFileTracingExcludes: {
+    '*': ['diary/**', 'profile/**', '.data/**', '.env*', 'desktop/**'],
+  },
+
   experimental: {
     serverActions: {
       /*

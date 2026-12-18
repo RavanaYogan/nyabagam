@@ -1,0 +1,558 @@
+<!doctype html>
+<!--
+  The opening screen of the desktop app, shown while the diary's server
+  starts.
+
+  The mark builds itself the way the icon is made: the orange tile, the note
+  dropping onto it, the tape, and the letter written in ink. Around it, small
+  sparks drift upward - memories surfacing - and the screen answers you while
+  you wait: the mark leans toward the pointer, sparks near it join up to it,
+  a click scatters a handful, and a click on the mark makes it hop.
+
+  main.js passes the diary's last theme in the query string, calls setStatus()
+  as the server comes up and finish() once the diary is open behind the card.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Nyabagam</title>
+<script>
+  // Set before the first paint, so a dark diary never flashes a light card.
+  document.documentElement.dataset.theme =
+    new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+</script>
+<style>
+  :root {
+    --orange-from: #fb9a4b;
+    --orange-to: #e8590c;
+    --ink: #23324d;
+    --muted: #8a7434;
+    --card-from: #fffdf6;
+    --card-to: #fbf3dc;
+    --dots: rgba(232, 89, 12, 0.12);
+    --track: rgba(232, 89, 12, 0.14);
+    --glow: rgba(251, 154, 75, 0.35);
+    --shadow: 0 18px 40px rgba(90, 50, 10, 0.22), 0 0 0 1px rgba(140, 100, 30, 0.12);
+
+    /* Everything is sized from the window, so the card keeps its proportions
+       at any size or display scale. */
+    --unit: min(1vw, 1.25vh);
+    --mark: clamp(96px, calc(var(--unit) * 29), 180px);
+  }
+
+  /* The diary's dark theme: the card and the window after it are the same
+     kind of dark. The note keeps its paper colour, as it does in the icon. */
+  :root[data-theme="dark"] {
+    --ink: #f1efec;
+    --muted: #b7a98f;
+    --card-from: #26232b;
+    --card-to: #19181e;
+    --dots: rgba(251, 154, 75, 0.09);
+    --track: rgba(251, 154, 75, 0.16);
+    --glow: rgba(251, 154, 75, 0.22);
+    --shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    user-select: none;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+
+  .card {
+    position: absolute;
+    inset: 20px;
+    overflow: hidden;
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 1px 1px, var(--dots) 1px, transparent 1.4px) 0 0 / 18px 18px,
+      linear-gradient(160deg, var(--card-from), var(--card-to));
+    box-shadow: var(--shadow);
+    animation: card-in 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* The diary is already open behind the card when this runs, so the card
+     only has to get out of the way: a quick fade and a slight sink. */
+  .card.leaving { animation: card-out 420ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: scale(0.94) translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes card-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: scale(0.96); }
+  }
+
+  /* A warm light that follows the pointer across the card. */
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(260px circle at var(--px, 50%) var(--py, 40%), var(--glow), transparent 70%);
+    opacity: var(--light, 0);
+    transition: opacity 400ms ease;
+    pointer-events: none;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .stage {
+    position: relative;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: calc(var(--unit) * 3.6);
+    padding-bottom: calc(var(--unit) * 12);
+    box-sizing: border-box;
+  }
+
+  /* --- the mark ------------------------------------------------------- */
+
+  .tilt {
+    position: relative;
+    width: var(--mark);
+    height: var(--mark);
+    perspective: 600px;
+    cursor: pointer;
+  }
+
+  .mark-wrap {
+    width: 100%;
+    height: 100%;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mark-wrap.hop { animation: hop 620ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+  @keyframes hop {
+    0% { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1); }
+    25% { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(4px) scale(1.12, 0.88); }
+    55% { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-14px) scale(0.94, 1.08); }
+    100% { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1); }
+  }
+
+  /* The tile breathes once it has landed: a slow halo behind it. */
+  .halo {
+    position: absolute;
+    inset: 8%;
+    border-radius: 26%;
+    background: radial-gradient(circle, rgba(251, 140, 60, 0.55), transparent 70%);
+    filter: blur(18px);
+    opacity: 0;
+    animation: halo-in 800ms 700ms ease-out forwards, breathe 3.2s 1.5s ease-in-out infinite;
+  }
+  @keyframes halo-in { to { opacity: 0.55; } }
+  @keyframes breathe { 50% { opacity: 0.9; transform: scale(1.08); } }
+
+  .mark { position: relative; width: 100%; height: 100%; overflow: visible; display: block; }
+
+  .tile {
+    transform-origin: 512px 512px;
+    animation: tile-in 640ms 140ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes tile-in {
+    from { opacity: 0; transform: scale(0.3) rotate(-14deg); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .note {
+    transform-origin: 512px 540px;
+    animation: note-drop 720ms 540ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+  @keyframes note-drop {
+    from { opacity: 0; transform: translateY(-280px) rotate(16deg); }
+    70% { opacity: 1; }
+    to { opacity: 1; transform: rotate(-7deg); }
+  }
+
+  .tape {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tape-in 320ms 1100ms cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  }
+  @keyframes tape-in {
+    from { opacity: 0; transform: scaleX(0.1) rotate(-6deg); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* The letter is revealed left to right, like ink going down, with the
+     point of the pen glinting at the edge of the ink. */
+  .letter {
+    clip-path: inset(0 100% 0 0);
+    animation: write 820ms 1300ms cubic-bezier(0.6, 0, 0.3, 1) forwards;
+  }
+  @keyframes write { to { clip-path: inset(0 0 0 0); } }
+
+  .pen {
+    opacity: 0;
+    animation: pen 820ms 1300ms cubic-bezier(0.6, 0, 0.3, 1) forwards;
+  }
+  @keyframes pen {
+    0% { opacity: 0; transform: translateX(0); }
+    12% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(400px); }
+  }
+
+  /* A strip of light that crosses the tile once the mark is complete, and
+     again whenever the pointer comes over it. */
+  .shine {
+    position: absolute;
+    inset: 3%;
+    border-radius: 23%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .shine::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    width: 35%;
+    left: -60%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-18deg);
+    animation: sweep 900ms 2150ms ease-in-out both;
+  }
+  .tilt:hover .shine::after { animation: sweep-again 900ms ease-in-out; }
+  @keyframes sweep { from { left: -60%; } to { left: 130%; } }
+  @keyframes sweep-again { from { left: -60%; } to { left: 130%; } }
+
+  /* --- the words ------------------------------------------------------ */
+
+  .name {
+    display: flex;
+    gap: 0.3em;
+    margin: 0;
+    font-size: clamp(15px, calc(var(--unit) * 4.3), 26px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+
+  .name span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: rise 460ms cubic-bezier(0.2, 0.9, 0.3, 1.3) forwards;
+    animation-delay: calc(1550ms + var(--i) * 50ms);
+    transition: color 180ms ease, translate 220ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .name span:hover { color: var(--orange-to); translate: 0 -5px; }
+
+  .meaning {
+    margin: calc(var(--unit) * -2) 0 0;
+    font-size: clamp(11px, calc(var(--unit) * 3), 16px);
+    color: var(--muted);
+    opacity: 0;
+    animation: rise 520ms 2050ms ease-out forwards;
+  }
+  .meaning b { font-family: "Nirmala UI", sans-serif; font-weight: 600; }
+
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* --- progress ------------------------------------------------------- */
+
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--unit) * 7);
+    width: clamp(120px, 34%, 220px);
+    margin: 0 auto;
+    display: grid;
+    gap: 9px;
+    justify-items: center;
+    opacity: 0;
+    animation: rise 400ms 900ms ease-out forwards;
+  }
+
+  .bar {
+    position: relative;
+    width: 100%;
+    height: 3px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--track);
+  }
+
+  /* Indeterminate while starting; full once the diary is open. */
+  .bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--orange-from), var(--orange-to));
+    animation: slide 1.15s ease-in-out infinite;
+  }
+  .done .bar::after { animation: none; width: 100%; }
+
+  @keyframes slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+  }
+
+  .status {
+    margin: 0;
+    min-height: 1.3em;
+    font-size: clamp(10.5px, calc(var(--unit) * 2.6), 14px);
+    color: var(--muted);
+    transition: opacity 200ms, transform 200ms;
+  }
+  .status.swap { opacity: 0; transform: translateY(4px); }
+
+  /* --- still, for anyone who has asked for less motion ---------------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .tile, .note, .tape, .name span, .meaning, .progress, .halo {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+    }
+    .letter { animation: none; clip-path: none; }
+    .pen, .shine { display: none; }
+    .bar::after { animation: none; width: 100%; opacity: 0.6; }
+    .mark-wrap { transition: none; }
+    canvas { display: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="card" id="card">
+    <canvas id="sparks"></canvas>
+
+    <div class="stage">
+      <div class="tilt" id="tilt">
+        <div class="mark-wrap" id="mark">
+          <div class="halo"></div>
+          <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fb9a4b"/><stop offset="1" stop-color="#e8590c"/>
+              </linearGradient>
+              <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ffecb0"/>
+              </linearGradient>
+              <radialGradient id="glint">
+                <stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#ffd9a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+                <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#7a2e00" flood-opacity=".35"/>
+              </filter>
+            </defs>
+            <rect class="tile" x="32" y="32" width="960" height="960" rx="224" fill="url(#bg)"/>
+            <g class="note">
+              <rect x="232" y="220" width="560" height="620" rx="56" fill="url(#paper)" filter="url(#shadow)"/>
+              <rect class="tape" x="402" y="182" width="220" height="78" rx="10" fill="#ffffff" fill-opacity=".62"/>
+              <text class="letter" x="512" y="650" text-anchor="middle" font-family="Nirmala UI" font-weight="700" font-size="330" fill="#23324d">நி</text>
+              <circle class="pen" cx="312" cy="560" r="34" fill="url(#glint)"/>
+            </g>
+          </svg>
+          <div class="shine"></div>
+        </div>
+      </div>
+
+      <p class="name" aria-label="Nyabagam">
+        <span style="--i:0">N</span><span style="--i:1">Y</span><span style="--i:2">A</span><span style="--i:3">B</span><span style="--i:4">A</span><span style="--i:5">G</span><span style="--i:6">A</span><span style="--i:7">M</span>
+      </p>
+      <p class="meaning"><b>நியாபகம்</b> · memory</p>
+    </div>
+
+    <div class="progress" id="progress">
+      <div class="bar"></div>
+      <p class="status" id="status">Opening your diary…</p>
+    </div>
+  </main>
+
+  <script>
+    const card = document.getElementById('card');
+    const tilt = document.getElementById('tilt');
+    const mark = document.getElementById('mark');
+    const status = document.getElementById('status');
+    const canvas = document.getElementById('sparks');
+    const ctx = canvas.getContext('2d');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ------------------------------------------------------------ status --
+
+    window.setStatus = (text) => {
+      status.classList.add('swap');
+      setTimeout(() => {
+        status.textContent = text;
+        status.classList.remove('swap');
+      }, 200);
+    };
+
+    let leaving = false;
+    window.finish = () => {
+      leaving = true;
+      document.getElementById('progress').classList.add('done');
+      // The sparks lift away with the card.
+      for (const s of sparks) s.vy -= 1.6 + Math.random() * 1.4;
+      card.classList.add('leaving');
+    };
+
+    // ----------------------------------------------------------- pointer --
+
+    let pointer = null;
+
+    card.addEventListener('pointermove', (event) => {
+      const box = card.getBoundingClientRect();
+      const x = event.clientX - box.left;
+      const y = event.clientY - box.top;
+      pointer = { x, y };
+      card.style.setProperty('--px', `${x}px`);
+      card.style.setProperty('--py', `${y}px`);
+      card.style.setProperty('--light', '1');
+
+      if (still) return;
+      // The mark leans toward the pointer, as if you tilted a card in your
+      // hand to catch the light.
+      const t = tilt.getBoundingClientRect();
+      const dx = (event.clientX - (t.left + t.width / 2)) / box.width;
+      const dy = (event.clientY - (t.top + t.height / 2)) / box.height;
+      mark.style.setProperty('--ry', `${(dx * 26).toFixed(2)}deg`);
+      mark.style.setProperty('--rx', `${(-dy * 22).toFixed(2)}deg`);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      pointer = null;
+      card.style.setProperty('--light', '0');
+      mark.style.setProperty('--rx', '0deg');
+      mark.style.setProperty('--ry', '0deg');
+    });
+
+    card.addEventListener('pointerdown', (event) => {
+      const box = card.getBoundingClientRect();
+      burst(event.clientX - box.left, event.clientY - box.top, 16);
+    });
+
+    tilt.addEventListener('pointerdown', () => {
+      if (still) return;
+      mark.classList.remove('hop');
+      void mark.offsetWidth; // restart the hop on every click
+      mark.classList.add('hop');
+    });
+
+    // ------------------------------------------------------------ sparks --
+
+    const sparks = [];
+    let width = 0;
+    let height = 0;
+
+    function resize() {
+      const ratio = window.devicePixelRatio || 1;
+      width = card.clientWidth;
+      height = card.clientHeight;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function spark(x, y, speed = 0) {
+      const angle = Math.random() * Math.PI * 2;
+      return {
+        x: x ?? Math.random() * width,
+        y: y ?? height + Math.random() * height * 0.4,
+        r: 0.8 + Math.random() * 2.2,
+        vx: speed ? Math.cos(angle) * speed * (0.4 + Math.random()) : (Math.random() - 0.5) * 0.15,
+        vy: speed ? Math.sin(angle) * speed * (0.4 + Math.random()) : -(0.18 + Math.random() * 0.4),
+        phase: Math.random() * Math.PI * 2,
+        life: speed ? 1 : Infinity,
+        warm: Math.random() < 0.7,
+      };
+    }
+
+    function burst(x, y, count) {
+      if (still) return;
+      for (let i = 0; i < count; i++) sparks.push(spark(x, y, 2.6));
+    }
+
+    const colour = (s, alpha) =>
+      s.warm ? `rgba(251, 140, 60, ${alpha})` : `rgba(255, 226, 160, ${alpha})`;
+
+    function frame(time) {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx + Math.sin(time / 900 + s.phase) * 0.12;
+        s.y += s.vy;
+
+        if (s.life !== Infinity) {
+          s.vx *= 0.96;
+          s.vy = s.vy * 0.96 - 0.01;
+          s.life -= 0.016;
+        }
+
+        // Near the pointer a spark is drawn in a little and joined to it by a
+        // fine line: a constellation that follows your hand.
+        if (pointer) {
+          const dx = pointer.x - s.x;
+          const dy = pointer.y - s.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 110) {
+            s.x += dx * 0.004;
+            s.y += dy * 0.004;
+            ctx.strokeStyle = colour(s, (1 - d / 110) * 0.45);
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+        }
+
+        const twinkle = 0.55 + Math.sin(time / 400 + s.phase) * 0.3;
+        const alpha = Math.max(0, Math.min(1, s.life)) * twinkle;
+        ctx.fillStyle = colour(s, alpha);
+        ctx.shadowColor = colour(s, alpha);
+        ctx.shadowBlur = s.r * 4;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        const gone = s.life <= 0 || s.y < -20 || s.x < -20 || s.x > width + 20;
+        if (gone) {
+          if (s.life === Infinity && !leaving) sparks[i] = spark(); // drifts back in from below
+          else sparks.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    if (!still) {
+      resize();
+      window.addEventListener('resize', resize);
+      const count = Math.round(Math.min(60, (width * height) / 4200));
+      for (let i = 0; i < count; i++) {
+        const s = spark();
+        s.y = Math.random() * height; // already on screen, not all rising from the floor
+        sparks.push(s);
+      }
+      // A scatter as the note lands on the tile.
+      setTimeout(() => {
+        const t = tilt.getBoundingClientRect();
+        const box = card.getBoundingClientRect();
+        burst(t.left - box.left + t.width / 2, t.top - box.top + t.height * 0.45, 22);
+      }, 1150);
+      requestAnimationFrame(frame);
+    }
+  </script>
+</body>
+</html>

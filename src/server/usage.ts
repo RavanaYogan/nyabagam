@@ -2,6 +2,7 @@ import 'server-only';
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { inHome } from '@/server/home';
 
 /**
  * What the model has cost.
@@ -16,7 +17,7 @@ import path from 'node:path';
  * must not wipe it.
  */
 
-const PROFILE_DIR = path.join(process.cwd(), 'profile');
+const PROFILE_DIR = inHome('profile');
 const USAGE_PATH = path.join(PROFILE_DIR, 'usage.json');
 
 export type Usage = {

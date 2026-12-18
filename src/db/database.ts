@@ -3,6 +3,7 @@ import 'server-only';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { inHome } from '@/server/home';
 
 /**
  * The index.
@@ -18,7 +19,7 @@ import path from 'node:path';
  * in an async server function.
  */
 
-const DATA_DIR = path.join(process.cwd(), '.data');
+const DATA_DIR = inHome('.data');
 const DATABASE_PATH = path.join(DATA_DIR, 'nyabagam.db');
 const MIGRATIONS_DIR = path.join(process.cwd(), 'src', 'db', 'migrations');
 

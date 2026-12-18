@@ -29,7 +29,7 @@ export class ExtractionError extends Error {
 // Chosen on measurement, not on tier. See docs/lessons.md, 13.
 const DEFAULT_MODEL = 'gemini-flash-lite-latest';
 
-function client(): { ai: GoogleGenAI; model: string } {
+export function client(): { ai: GoogleGenAI; model: string } {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new ExtractionError(
@@ -51,7 +51,7 @@ function client(): { ai: GoogleGenAI; model: string } {
  * A whole afternoon once went into "is the quota gone?" when the traceback had
  * said `503 UNAVAILABLE ... high demand` the entire time.
  */
-function isRetryable(error: unknown): boolean {
+export function isRetryable(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   if (/\b(429|500|502|503|504)\b/.test(message)) return true;
   if (/UNAVAILABLE|RESOURCE_EXHAUSTED|DEADLINE_EXCEEDED|overloaded|high demand/i.test(message)) {

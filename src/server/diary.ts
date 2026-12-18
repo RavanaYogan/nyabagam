@@ -17,6 +17,7 @@ import { CATEGORIES } from '@/constants/categories';
 import { EXPENSE_CATEGORIES } from '@/constants/expenses';
 import type { EventRecord, ExtractedEvent } from '@/db/repositories/events';
 import type { Entry } from '@/types/entry';
+import { inHome } from '@/server/home';
 
 /**
  * The diary itself.
@@ -32,7 +33,7 @@ import type { Entry } from '@/types/entry';
  * file.
  */
 
-export const DIARY_DIR = path.join(process.cwd(), 'diary');
+export const DIARY_DIR = inHome('diary');
 
 /** A date and a time that sorts, which is exactly the uid. */
 function fileFor(uid: string): string {

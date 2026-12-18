@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path from 'node:path';
 
 import type { LocalDate } from '@/lib/date';
+import { inHome } from '@/server/home';
 
 /**
  * What time you got up.
@@ -18,7 +19,7 @@ import type { LocalDate } from '@/lib/date';
  * the one thing a habit tracker has to be, which is true.
  */
 
-const PROFILE_DIR = path.join(process.cwd(), 'profile');
+const PROFILE_DIR = inHome('profile');
 const WAKEUPS_PATH = path.join(PROFILE_DIR, 'wakeups.json');
 
 /** 24-hour `HH:MM`. The only format stored, so comparison is a string compare. */

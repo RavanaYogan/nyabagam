@@ -49,9 +49,52 @@ Open <http://localhost:3000>.
 The key lives in `.env.local`, which is gitignored, is read only on the server,
 and is never sent to the browser.
 
+### As a desktop app (Windows)
+
+Nyabagam also comes as a Windows app: install it once and open it from the
+Start menu or the desktop, with no editor or terminal involved.
+
+**Your diary stays where it is.** The app holds only the code. On first open
+it uses the `Nyabagam` folder in Documents if a diary is already there (or
+asks where yours is), reads `diary/`, `profile/` and the Gemini key in
+`.env.local` from that folder, and remembers the choice. Installing, updating
+or uninstalling the app never touches an entry. **File → Change diary
+folder…** points it somewhere else.
+
+The diary's server runs inside the app, on a private port on `127.0.0.1`, so
+nothing else on the network can reach it. It stops when you close the window.
+
+To build the installer:
+
+```bash
+cd desktop
+npm install
+npm run dist        # builds the app, then desktop/dist/Nyabagam-Setup-<version>.exe
+```
+
+`npm run dist` builds the web app first and copies only what the server needs
+into `desktop/server`. It stops if a diary entry, a profile file, the index or
+an `.env` file ends up in that copy, because the installer is meant to be
+published.
+
+**Updates.** The app checks the GitHub releases of this repository a few
+seconds after it opens, and from **Help → Check for updates…**. A newer
+version downloads in the background and installs on restart. To ship one,
+raise `version` in `desktop/package.json`, then either upload the files from
+`desktop/dist` (`Nyabagam-Setup-<version>.exe`, its `.blockmap` and
+`latest.yml`) to a new GitHub release, or run `npm run release` with a
+`GH_TOKEN` that can write releases.
+
+### Voice notes
+
+**Add voice note** under the entry takes a recording (MP3, M4A, WAV, OGG,
+OPUS, AAC or FLAC), has Gemini transcribe it word for word, and adds the words
+to the end of the entry. From there it is part of the entry like anything
+typed, so Summarize reads it. The recording itself is not kept.
+
 ### Without a key
 
-Everything except summarising and the two model-backed answer tiers works with
+Everything except summarising, voice notes and the two model-backed answer tiers works with
 no key at all: writing, reading, the calendar, insights, spending, and keyword
 search over your entries. The diary is fully usable offline; the model only
 adds the derived layer on top.
