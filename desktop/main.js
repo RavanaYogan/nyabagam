@@ -7,13 +7,18 @@
  * NYABAGAM_HOME, so installing, updating or uninstalling the app never touches
  * an entry. The folder is chosen once and remembered.
  */
-const { app, BrowserWindow, Menu, dialog, nativeTheme, shell, utilityProcess } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell, utilityProcess } = require('electron');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const { autoUpdater } = require('electron-updater');
 
 const ICON = path.join(__dirname, 'assets', 'icon.png');
+/**
+ * The window's own icon. The .ico, not the png: it carries a 16 px drawing of
+ * the letter alone, where the png shrunk that far is a smudge.
+ */
+const WINDOW_ICON = path.join(__dirname, 'assets', 'icon.ico');
 /** Added to the window's user agent so the web app knows it is inside the app. */
 const APP_AGENT = 'NyabagamApp';
 /** Long enough for the opening animation to finish, even when the server is quick. */
@@ -227,21 +232,51 @@ function showSplash() {
     fullscreenable: false,
     center: true,
     show: false,
-    icon: ICON,
+    icon: WINDOW_ICON,
     title: 'Nyabagam',
     webPreferences: { contextIsolation: true, sandbox: true },
   });
-  splash.loadFile(path.join(__dirname, 'splash.html'));
+  // In the theme the diary was last seen in, so a dark diary does not open
+  // behind a bright card.
+  splash.loadFile(path.join(__dirname, 'splash.html'), { query: { theme: lastTheme() } });
   splash.once('ready-to-show', () => {
     splash.show();
     splashShownAt = Date.now();
   });
 }
 
+/** The theme the diary last reported, or the system's until it has. */
+function lastTheme() {
+  const saved = readConfig().theme;
+  if (saved === 'dark' || saved === 'light') return saved;
+  return nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+}
+
 function setSplashStatus(text) {
   if (!splash || splash.isDestroyed()) return;
   splash.webContents.executeJavaScript(`window.setStatus && window.setStatus(${JSON.stringify(text)})`).catch(() => undefined);
 }
+
+/**
+ * Window buttons that sit on the diary's bar rather than on a grey strip.
+ * Transparent, so the bar shows through them; the symbols take the bar's
+ * secondary ink, and the height follows the bar.
+ */
+function titleBarColours(theme, height) {
+  return {
+    color: '#00000000',
+    symbolColor: theme === 'dark' ? '#b7b3ac' : '#464c55',
+    ...(height ? { height } : {}),
+  };
+}
+
+ipcMain.on('nyabagam:title-bar', (event, { theme, height } = {}) => {
+  if (!win || win.isDestroyed() || event.sender !== win.webContents) return;
+  const size = Number.isFinite(height) && height >= 28 && height <= 120 ? height : undefined;
+  win.setTitleBarOverlay(titleBarColours(theme, size));
+  win.setBackgroundColor(theme === 'dark' ? '#141416' : '#f6f4ef');
+  if ((theme === 'dark' || theme === 'light') && readConfig().theme !== theme) writeConfig({ theme });
+});
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -256,10 +291,18 @@ function createWindow() {
     minHeight: 560,
     show: false,
     title: 'Nyabagam',
-    icon: ICON,
+    icon: WINDOW_ICON,
     autoHideMenuBar: true,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#141416' : '#f6f4ef',
-    webPreferences: { contextIsolation: true, sandbox: true },
+    backgroundColor: lastTheme() === 'dark' ? '#141416' : '#f6f4ef',
+    // The diary's top bar is the title bar; Windows keeps only its buttons,
+    // drawn over the bar's right end. preload.js sets their colours and height.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: titleBarColours(lastTheme()),
+    webPreferences: {
+      contextIsolation: true,
+      sandbox: true,
+      preload: path.join(__dirname, 'preload.js'),
+    },
   });
   if (bounds.maximized) win.maximize();
 
@@ -286,11 +329,17 @@ function createWindow() {
     // splash that is cut off halfway reads as a glitch, not as speed.
     const elapsed = Date.now() - splashShownAt;
     if (elapsed < SPLASH_MIN_MS) await pause(SPLASH_MIN_MS - elapsed);
-    if (splash && !splash.isDestroyed()) {
-      await splash.webContents.executeJavaScript('window.finish && window.finish()').catch(() => undefined);
-      await pause(380);
-    }
+
+    // The diary opens underneath and the card fades away on top of it. Fading
+    // the card out first and then showing the window left a moment with
+    // nothing on screen, which read as the app closing and opening again.
+    const fading = splash && !splash.isDestroyed();
+    if (fading) splash.setAlwaysOnTop(true);
     win.show();
+    if (fading) {
+      await splash.webContents.executeJavaScript('window.finish && window.finish()').catch(() => undefined);
+      await pause(460);
+    }
     if (splash && !splash.isDestroyed()) splash.destroy();
     splash = null;
   });

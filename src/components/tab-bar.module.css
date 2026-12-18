@@ -176,3 +176,71 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/*
+ * Inside the Windows app this bar is also the window's title bar: Windows
+ * hides its own and keeps only the minimise, maximise and close buttons,
+ * drawn over the bar's right end. `data-desktop` is set by the app.
+ *
+ * The bar drags the window, the links and the avatar stay clickable, and
+ * both ends are padded by the width of the three buttons - the same on each
+ * side, so the links stay centred on the window. The name sits in the left
+ * padding.
+ */
+.brand { display: none; }
+
+:global(:root[data-desktop]) .bar {
+  -webkit-app-region: drag;
+  padding-inline: var(--window-buttons);
+  --window-buttons: 140px;
+}
+:global(:root[data-desktop]) .tab,
+:global(:root[data-desktop]) .avatar,
+:global(:root[data-desktop]) .list {
+  -webkit-app-region: no-drag;
+}
+
+:global(:root[data-desktop]) .brand {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The app icon, drawn rather than shrunk from a picture, so it stays sharp
+   at any display scale. */
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(140deg, #fb9a4b, #e8590c);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  color: #fffbe8;
+  font-family: 'Nirmala UI', 'Noto Sans Tamil', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.brandName {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Narrow: no room for the name beside the links; the buttons keep theirs. */
+@media (max-width: 760px) {
+  :global(:root[data-desktop]) .brandName { display: none; }
+  :global(:root[data-desktop]) .bar { padding-inline: 48px var(--window-buttons); }
+}
+@media (max-width: 620px) {
+  :global(:root[data-desktop]) .brand { display: none; }
+  :global(:root[data-desktop]) .bar { padding-inline: 0 var(--window-buttons); }
+}
