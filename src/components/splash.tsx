@@ -37,6 +37,10 @@ export function Splash() {
 
   useEffect(() => {
     if (!decided.current) {
+      // The desktop app plays its own opening while the server starts, so a
+      // second one here would be the same moment twice.
+      if (navigator.userAgent.includes('NyabagamApp')) return;
+
       let seen = true;
       try {
         seen = sessionStorage.getItem(SEEN_KEY) === '1';

@@ -51,18 +51,39 @@ and is never sent to the browser.
 
 ### As a desktop app (Windows)
 
-So the diary opens from a shortcut, with no editor or terminal left open:
+Nyabagam also comes as a Windows app: install it once and open it from the
+Start menu or the desktop, with no editor or terminal involved.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File desktop\install.ps1
+**Your diary stays where it is.** The app holds only the code. On first open
+it uses the `Nyabagam` folder in Documents if a diary is already there (or
+asks where yours is), reads `diary/`, `profile/` and the Gemini key in
+`.env.local` from that folder, and remembers the choice. Installing, updating
+or uninstalling the app never touches an entry. **File → Change diary
+folder…** points it somewhere else.
+
+The diary's server runs inside the app, on a private port on `127.0.0.1`, so
+nothing else on the network can reach it. It stops when you close the window.
+
+To build the installer:
+
+```bash
+cd desktop
+npm install
+npm run dist        # builds the app, then desktop/dist/Nyabagam-Setup-<version>.exe
 ```
 
-This builds the app and adds **Nyabagam** to the desktop and the Start menu.
-Opening it starts the server in the background (on `127.0.0.1:3017`, so only
-this PC can reach it) and shows the diary in its own window. It rebuilds by
-itself after a `git pull`. Closing the window leaves the server running so the
-next open is instant; **Stop Nyabagam** in the Start menu stops it. Add
-`-Remove` to take the shortcuts away again.
+`npm run dist` builds the web app first and copies only what the server needs
+into `desktop/server`. It stops if a diary entry, a profile file, the index or
+an `.env` file ends up in that copy, because the installer is meant to be
+published.
+
+**Updates.** The app checks the GitHub releases of this repository a few
+seconds after it opens, and from **Help → Check for updates…**. A newer
+version downloads in the background and installs on restart. To ship one,
+raise `version` in `desktop/package.json`, then either upload the files from
+`desktop/dist` (`Nyabagam-Setup-<version>.exe`, its `.blockmap` and
+`latest.yml`) to a new GitHub release, or run `npm run release` with a
+`GH_TOKEN` that can write releases.
 
 ### Voice notes
 

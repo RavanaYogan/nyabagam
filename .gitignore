@@ -57,3 +57,9 @@ ask-result.txt
 !/diary/README.md
 /profile/
 live-*.txt
+
+# the desktop app: its own dependencies, the server copied in for packaging,
+# and the built installer
+/desktop/node_modules/
+/desktop/server/
+/desktop/dist/

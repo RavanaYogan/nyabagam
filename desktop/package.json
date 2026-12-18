@@ -1,0 +1,72 @@
+{
+  "name": "nyabagam",
+  "productName": "Nyabagam",
+  "version": "1.0.0",
+  "description": "Nyabagam, the private diary, as a Windows app",
+  "author": "Ravana Yogan",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare-server": "node scripts/prepare.mjs",
+    "start": "npm run prepare-server && electron .",
+    "dist": "npm run prepare-server && electron-builder --win --publish never",
+    "release": "npm run prepare-server && electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.ravanayogan.nyabagam",
+    "productName": "Nyabagam",
+    "copyright": "Ravana Yogan",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "splash.html",
+      "assets/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "server",
+        "to": "server",
+        "filter": [
+          "**/*",
+          ".next/**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nyabagam",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "Nyabagam-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "RavanaYogan",
+        "repo": "nyabagam",
+        "releaseType": "release"
+      }
+    ],
+    "afterPack": "scripts/after-pack.cjs"
+  }
+}
