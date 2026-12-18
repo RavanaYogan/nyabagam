@@ -278,6 +278,14 @@ ipcMain.on('nyabagam:title-bar', (event, { theme, height } = {}) => {
   if ((theme === 'dark' || theme === 'light') && readConfig().theme !== theme) writeConfig({ theme });
 });
 
+ipcMain.on('nyabagam:menu', (event, { x, y } = {}) => {
+  if (!win || win.isDestroyed() || event.sender !== win.webContents) return;
+  const menu = Menu.getApplicationMenu();
+  if (!menu) return;
+  const at = Number.isFinite(x) && Number.isFinite(y) ? { x, y } : {};
+  menu.popup({ window: win, ...at });
+});
+
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function createWindow() {

@@ -2,6 +2,7 @@
 
 import {
   mdiCalendarTextOutline,
+  mdiChevronDown,
   mdiCogOutline,
   mdiDatabaseOutline,
   mdiHomeOutline,
@@ -93,12 +94,17 @@ export function TabBar() {
   return (
     <header className={styles.bar}>
       {/* Shown only inside the Windows app, where this bar is the window's
-          title bar. Hidden from screen readers: the window title already
-          says the name. */}
-      <div className={styles.brand} aria-hidden="true">
-        <span className={styles.brandMark}>நி</span>
-        <span className={styles.brandName}>Nyabagam</span>
-      </div>
+          title bar and Windows has no menu bar to show. The app opens its
+          menu (File, Edit, View, Help) under it when it is clicked. */}
+      <button type="button" className={styles.brand} data-app-menu aria-label="Nyabagam menu">
+        <span className={styles.brandMark} aria-hidden="true">
+          நி
+        </span>
+        <span className={styles.brandName} aria-hidden="true">
+          Nyabagam
+        </span>
+        <Icon path={mdiChevronDown} size={16} />
+      </button>
       <nav className={styles.inner} aria-label="Main">
         <ul className={styles.list} ref={listRef}>
           {/* An li rather than a bare span: it lives inside the list so it
