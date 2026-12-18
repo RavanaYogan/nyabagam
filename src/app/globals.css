@@ -208,6 +208,24 @@
 html, body { margin: 0; padding: 0; }
 
 /*
+ * Scrollbars that keep out of the way: thin, on a clear track, the thumb a
+ * faint wash of the ink. A grey gutter down the side of the dotted page was
+ * the one piece of the interface that belonged to no theme.
+ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+}
+
+/*
+ * In the Windows app the page has no scrollbar at all - the wheel, the
+ * keyboard and touch still scroll it. The bar runs the full height of the
+ * window, so it would climb into the title bar beside the close button.
+ * Set by the app; see desktop/preload.js.
+ */
+:root[data-desktop] { scrollbar-width: none; }
+
+/*
  * A step down from the browser's default.
  *
  * The type scale below is sized against this, so dropping the root is what
