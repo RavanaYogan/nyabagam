@@ -151,3 +151,7 @@ the four-tier retrieval design and every non-negotiable came across intact.
 What changed: screens became pages, the phone became this machine, and the
 separate Python gateway disappeared — it existed only because a phone cannot
 safely hold an API key, and here nothing needs to.
+
+## No scraping or AI training
+
+Scraping this repository, mirroring it onto directory or aggregator sites, or using its code, text or images to train AI models is not permitted. All rights are reserved; see [LICENSE](LICENSE).
