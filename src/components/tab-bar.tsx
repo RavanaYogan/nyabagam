@@ -98,7 +98,7 @@ export function TabBar() {
           menu (File, Edit, View, Help) under it when it is clicked. */}
       <button type="button" className={styles.brand} data-app-menu aria-label="Nyabagam menu">
         <span className={styles.brandMark} aria-hidden="true">
-          நி
+          ஞ
         </span>
         <span className={styles.brandName} aria-hidden="true">
           Nyabagam

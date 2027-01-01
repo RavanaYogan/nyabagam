@@ -1,6 +1,6 @@
 # Nyabagam
 
-**நியாபகம்** — *memory*.
+**ஞாபகம்** — *memory*.
 
 A private diary that answers questions about itself. Write a paragraph about
 your day. It pulls out a title, a summary, tags and the things that actually

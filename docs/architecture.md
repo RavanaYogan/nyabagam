@@ -1,6 +1,6 @@
 # Nyabagam — architecture
 
-**நியாபகம்** — *memory*, the keeping of it.
+**ஞாபகம்** — *memory*, the keeping of it.
 
 A private diary that answers questions about itself. You write a paragraph
 about your day; it derives a title, a summary, tags and structured events from
