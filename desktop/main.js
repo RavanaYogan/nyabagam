@@ -419,7 +419,7 @@ function buildMenu() {
               title: 'About Nyabagam',
               icon: ICON,
               message: `Nyabagam ${app.getVersion()}`,
-              detail: `நியாபகம் · memory\n\nYour diary folder:\n${home}`,
+              detail: `ஞாபகம் · memory\n\nYour diary folder:\n${home}`,
             }),
         },
       ],

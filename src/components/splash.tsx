@@ -77,7 +77,7 @@ export function Splash() {
       // reader should go straight there rather than announce a logo.
       aria-hidden="true">
       <div className={styles.mark}>
-        <span className={styles.letter}>நி</span>
+        <span className={styles.letter}>ஞா</span>
         <span className={styles.word}>Nyabagam</span>
       </div>
     </div>
